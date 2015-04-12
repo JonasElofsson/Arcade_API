@@ -1,0 +1,138 @@
+
+#include "VideoHW.h"
+#include <errno.h>
+#include <cstring>
+#include <wiringPi.h>
+
+VideoHW::VideoHW(void)
+{
+  uint32_t mode = 0;
+  
+  SPIDescriptor = open("/dev/spidev0.0", O_RDWR);
+  
+  int ret = ioctl(SPIDescriptor, SPI_IOC_WR_MODE, &mode);
+  printf("ret:%d\n", ret);
+  
+  wiringPiSetupGpio();
+}
+
+VideoHW::~VideoHW(void)
+{
+  //close(SPIDescriptor);
+}
+
+unsigned char VideoHW::write_data(int Adr, unsigned char* Data, int length, int wrap)
+{
+  unsigned char byte_to_return;
+  if(length < (4096 - 5))
+  {
+    return w_data(Adr, Data, length, wrap);
+  }
+  else
+  {
+    int WrapsPerBlock = (4096 - 5) / wrap;
+    int MaximumBytesPerBlock = WrapsPerBlock * wrap;
+    int CurrentAdr = Adr;
+    int BytesSent = 0;
+    
+    while(BytesSent < length)
+    {
+      int LocalCount = 0;
+      while((BytesSent < length) && (LocalCount < MaximumBytesPerBlock))
+      {
+	SplitBuf[LocalCount] = Data[BytesSent];
+	LocalCount++;
+	BytesSent++;
+      }
+      
+      if(LocalCount > 0)
+      {
+	byte_to_return = w_data(CurrentAdr, SplitBuf, LocalCount, wrap);
+	CurrentAdr += (512 * WrapsPerBlock);
+      }
+    }
+  }
+  return byte_to_return;
+}
+
+unsigned char VideoHW::w_data(int Adr, unsigned char* Data, int length, int wrap)
+{
+    int i, retVal;
+    struct spi_ioc_transfer spi;
+    //printf("Sending %d bytes...", length);
+        
+    spiBufTx [0] = Adr >> 16;
+    spiBufTx [1] = Adr >> 8;
+    spiBufTx [2] = Adr;
+    spiBufTx [3] = wrap >> 8;
+    spiBufTx [4] = wrap;
+    
+    for(i = 0; i < length; i++)
+    {
+      spiBufTx[5 + i] = Data[i];
+    }
+
+    memset (&spi, 0, sizeof(spi));
+
+    spi.tx_buf = (unsigned long)spiBufTx;
+    spi.rx_buf = (unsigned long)spiBufRx;
+    spi.len = 5 + length;
+    spi.delay_usecs = 0;
+    spi.speed_hz = 20000000;
+    spi.bits_per_word = 8;
+    
+    retVal = ioctl (SPIDescriptor, SPI_IOC_MESSAGE(1), &spi);
+    
+//    printf("Length: %d\n", spi.len);
+//    printf("Descr: %d\n", SPIDescriptor);
+//    printf("Tx: %d\n", spiBufTx);
+//    printf("Rx: %d\n", spiBufRx);
+    
+    
+    
+    if(retVal < 0)
+      printf("Write to SPI Device failed! Error: %d Descr:%d Errno:%d\n", retVal, SPIDescriptor, errno);
+   
+    return spiBufRx[0];
+}
+
+void VideoHW::setSprite(int SpriteNr, int X, int Y, int Shape, int Visible, int Layer)
+{
+  unsigned char SPI_DATA[5];
+
+  SPI_DATA[3] = Shape;
+  SPI_DATA[0] = Y;
+  SPI_DATA[1] = ((X & 0x100) >> 8) | (Visible << 7);
+  SPI_DATA[2] = X;
+  SPI_DATA[4] = Layer;
+  
+  write_data(0x81000 + (16 * SpriteNr), SPI_DATA, 5, 0);
+}
+
+void VideoHW::setBitmapXYOffset(int Bitmap, int x, int y)
+{
+  unsigned char SPI_DATA[3];
+  
+  SPI_DATA[0] = x;
+  SPI_DATA[1] = x >> 8;
+  SPI_DATA[2] = y;
+  
+  write_data(0x80000 + (Bitmap * 3), SPI_DATA, 3, 0);
+}
+
+void VideoHW::setBGColor(unsigned char c)
+{
+  write_data(0x8000A, &c, 1, 0);
+}
+
+void VideoHW::BitmapEnable(unsigned char Bitmap)
+{
+  write_data(0x80009, &Bitmap, 1, 0);
+}
+
+void VideoHW::WaitForVSync(void)
+{
+  int current = digitalRead(25);
+  while(digitalRead(25) == current);
+}
+  

@@ -1,0 +1,106 @@
+#include "FontHandler.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include "VideoHW.h"
+
+Font::Font(char* filename, VideoHW* vHW, int SizeX, int SizeY, char *UsedCharacters)
+{
+    int NrOfCharacters;
+    int FontCounter;
+    HW = vHW;
+  
+    Size_X = SizeX;
+    Size_Y = SizeY;
+    
+    FILE *file;
+    
+    for(int i = 0; i < 256; i++)
+    {
+      FD[i] = (unsigned char*)0;
+    }
+    
+    file = fopen(filename, "rb");
+    
+    unsigned short Signature;
+    
+    fread((void*)&Signature, 2, 1, file);
+    
+    fread((void*)&BMP_H, sizeof(BMP_Header), 1, file);
+    
+    printf("File     :    %s\n", filename);
+    printf("File size:    %d\n", BMP_H.FileSize);
+    printf("Offset   :    %d\n", BMP_H.FileOffsetToPixelArray);
+    printf("Width    :    %d\n", BMP_H.ImageWidth);
+    printf("Height   :    %d\n", BMP_H.ImageHeight);
+    printf("No of colors: %d\n", BMP_H.ColorsInColorTable);
+    printf("Bits p px:    %d\n", BMP_H.Planes_BitsPerPixel & 0x0000FFFF);
+    printf("Planes   :    %d\n", BMP_H.Planes_BitsPerPixel >> 16);
+    printf("Font size:    %d, %d\n", SizeX, SizeY);
+    //Now read the color table 
+    fseek(file, BMP_H.DIBHeaderSize + 14, SEEK_SET);
+    
+    fread((void*)&Color, sizeof(unsigned int), 256, file);
+    
+    NrOfCharacters = BMP_H.ImageHeight / Size_Y;
+    
+    printf("Reading %d font characters..", NrOfCharacters);
+    
+    //The damn BMP is upside-down!
+    
+    for(FontCounter = 0; FontCounter < NrOfCharacters; FontCounter++)
+    {
+      unsigned char CurrentCharacter = UsedCharacters[FontCounter];
+      printf("%c", CurrentCharacter);
+      FD[CurrentCharacter] = (unsigned char*)malloc(Size_X * Size_Y);
+     
+      for(int row = 0; row < Size_Y; row++)
+      {
+	int FilePos = BMP_H.FileOffsetToPixelArray + ((NrOfCharacters - FontCounter - 1) * Size_X * Size_Y) + ((Size_Y - row - 1) * Size_X);
+	fseek(file, FilePos, SEEK_SET);
+	fread(((void*)&(FD[CurrentCharacter][row * Size_X])), Size_X, 1, file);
+      }
+    }
+    printf("\n");
+    fclose(file);
+}
+
+void Font::UploadColor(void)
+{
+  HW->write_data(0x82000, (unsigned char*)Color, 1024, 0);
+}
+
+void Font::PrintString(char* String, int X, int Y, int Bitmap)
+{
+  int X_ = X;
+  int SCounter = 0;
+  int DestAddr;
+
+  while(String[SCounter] != 0)
+  {
+    if(FD[String[SCounter]])
+    {
+      DestAddr = BitmapHWAdress_[Bitmap] + X + (Y * 512);
+      HW->write_data(DestAddr, FD[String[SCounter]], Size_X * Size_Y, Size_X);
+    }
+    
+    if(String[SCounter] == '\n')
+    {
+      X = X_;
+      Y += Size_Y + 1;
+    }
+    else
+    {
+      X += Size_X;
+    }
+    SCounter++;
+  }
+}
+
+Font::~Font()
+{
+  for(int i = 0; i < 256; i++)
+  {
+    if(FD[i])
+      free((void*)FD[i]);
+  }
+}

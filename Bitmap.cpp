@@ -1,0 +1,124 @@
+#include "Bitmap.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include "VideoHW.h"
+
+Bitmap::Bitmap(char* fileName, VideoHW* vHW)
+{
+    FILE *file;
+    
+    file = fopen(fileName, "rb");
+    
+    HW = vHW;
+    
+    unsigned short Signature;
+    int Rest;
+    unsigned char RestRead[4];
+    
+    fread((void*)&Signature, 2, 1, file);
+    
+    fread((void*)&BMP_H, sizeof(BMP_Header), 1, file);
+    
+    Width = BMP_H.ImageWidth;
+    Height = BMP_H.ImageHeight;
+    
+    printf("File     :    %s\n", fileName);
+    printf("File size:    %d\n", BMP_H.FileSize);
+    printf("Offset   :    %d\n", BMP_H.FileOffsetToPixelArray);
+    printf("Width    :    %d\n", BMP_H.ImageWidth);
+    printf("Height   :    %d\n", BMP_H.ImageHeight);
+    printf("No of colors: %d\n", BMP_H.ColorsInColorTable);
+    printf("Bits p px:    %d\n", BMP_H.Planes_BitsPerPixel & 0x0000FFFF);
+    printf("Planes   :    %d\n", BMP_H.Planes_BitsPerPixel >> 16);
+    
+    //Now read the color table 
+    fseek(file, BMP_H.DIBHeaderSize + 14, SEEK_SET);
+    
+    fread((void*)&Color, sizeof(unsigned int), 256, file);
+
+    BitmapData = (unsigned char*)malloc(BMP_H.ImageWidth * BMP_H.ImageHeight);
+    
+    fseek(file, BMP_H.FileOffsetToPixelArray, SEEK_SET);
+    
+    //The damn BMP is upside-down!
+    
+    Rest = Width % 4;
+    if(Rest) Rest = 4 - Rest;
+    
+    for(int Row = BMP_H.ImageHeight - 1; Row >= 0; Row--)
+    {
+      fread((void*)(BitmapData + (Row * Width)), 1, Width, file);
+      if(Rest) fread((void*)&RestRead, 1, Rest, file);
+    }
+               
+ /*   for(int y = 0; y < Height; y++)
+      {
+	printf("\n");
+	
+	for(int x = 0; x < Width; x++)
+	{
+	  if(BitmapData[x + (y*Width)]) printf("*");
+	  else printf(" ");
+	}
+      }
+      
+      
+      printf(".");
+    
+    printf(" done!\n");
+ */   
+    fclose(file);
+      
+    
+}
+
+unsigned char Temp[131000];
+void Bitmap::UploadBitmap(int BitMap_X, int BitMap_Y, int HWBitmap, int Dest_X, int Dest_Y, int Size_X, int Size_Y)
+{
+  int DestAddr = BitmapHWAdress[HWBitmap] + Dest_X + (Dest_Y * 512);
+  int X, Y;
+  //Temp = (unsigned char*)malloc(Size_X * Size_Y);
+  
+  Y = BitMap_Y;
+  Y = Y % Height;
+  
+  for(int YCount = 0; YCount < Size_Y; YCount++)
+  {
+    X = BitMap_X;
+    X = X % Width;
+    
+    for(int XCount = 0; XCount < Size_X; XCount++)
+    {
+      Temp[XCount + (YCount * Size_X)] = BitmapData[X + (Y * Width)];
+      X++;
+      X = X % Width;
+    }
+    
+    Y++;
+    Y = Y % Height;
+  }
+  
+  HW->write_data(DestAddr, Temp, Size_X * Size_Y, Size_X);
+}
+
+void Bitmap::FillHWBitmap(int HWBitmap, int Dest_X, int Dest_Y, int Width, int Height, unsigned char Value)
+{
+  int DestAddr = BitmapHWAdress[HWBitmap] + Dest_X + (Dest_Y * 512);
+  
+  for(int i = 0; i < (Width * Height); i++)
+  {
+    Temp[i] = Value;
+  }
+  
+  HW->write_data(DestAddr, Temp, Width * Height, Width);
+}
+
+void Bitmap::UploadColor(void)
+{
+  HW->write_data(0x82000, (unsigned char*)Color, 1024, 0);
+}
+
+Bitmap::~Bitmap()
+{
+  free((void*)BitmapData);
+}
