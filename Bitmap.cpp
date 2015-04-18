@@ -3,6 +3,21 @@
 #include <stdlib.h>
 #include "VideoHW.h"
 
+Bitmap::Bitmap(int SizeX, int SizeY, VideoHW* vHW)
+{
+	Width = SizeX;
+	Height = SizeY;
+
+	BitmapData = (unsigned char*)malloc(Width * Height);
+
+	for(int i = 0; i < (Width * Height); i++)
+	{
+		BitmapData[i] = 0;
+	}
+
+	HW = vHW;
+}
+
 Bitmap::Bitmap(char* fileName, VideoHW* vHW)
 {
     FILE *file;
@@ -50,26 +65,8 @@ Bitmap::Bitmap(char* fileName, VideoHW* vHW)
       fread((void*)(BitmapData + (Row * Width)), 1, Width, file);
       if(Rest) fread((void*)&RestRead, 1, Rest, file);
     }
-               
- /*   for(int y = 0; y < Height; y++)
-      {
-	printf("\n");
-	
-	for(int x = 0; x < Width; x++)
-	{
-	  if(BitmapData[x + (y*Width)]) printf("*");
-	  else printf(" ");
-	}
-      }
-      
-      
-      printf(".");
-    
-    printf(" done!\n");
- */   
+
     fclose(file);
-      
-    
 }
 
 unsigned char Temp[131000];
@@ -77,7 +74,6 @@ void Bitmap::UploadBitmap(int BitMap_X, int BitMap_Y, int HWBitmap, int Dest_X, 
 {
   int DestAddr = BitmapHWAdress[HWBitmap] + Dest_X + (Dest_Y * 512);
   int X, Y;
-  //Temp = (unsigned char*)malloc(Size_X * Size_Y);
   
   Y = BitMap_Y;
   Y = Y % Height;
@@ -116,6 +112,76 @@ void Bitmap::FillHWBitmap(int HWBitmap, int Dest_X, int Dest_Y, int Width, int H
 void Bitmap::UploadColor(void)
 {
   HW->write_data(0x82000, (unsigned char*)Color, 1024, 0);
+}
+
+void Bitmap::DrawLine(int X, int Y, int x, int y, unsigned char Color)
+{
+	int fX, tX, fY, tY;
+
+	if(X < x)
+	{
+		fX = X;
+		tX = x;
+		fY = Y;
+		tY = y;
+	}
+	else
+	{
+		fX = x;
+		tX = X;
+		fY = y;
+		tY = Y;
+	}
+
+	if(fX == tX)
+	{
+		if(fY > tY)
+		{
+			tX = fY;
+			fY = tY;
+			tY = tX;
+		}
+		for(int i = fY; i <= tY; i++)
+		{
+			PlotPixel(fX, i, Color);
+		}
+		return;
+	}
+
+
+	int XCount = fX;
+	int YCount = fY;
+
+	float YStep = (float)(((float)(tY - fY)) / ((float)(tX - fX)));
+	float YCounter = 0;
+
+	while(XCount <= tX)
+	{
+		YCounter += YStep;
+		while(YCounter > 1)
+		{
+			YCounter -= 1;
+			YCount++;
+			PlotPixel(XCount, YCount, Color);
+		}
+		while(YCounter < -1)
+		{
+			YCounter += 1;
+			YCount--;
+			PlotPixel(XCount, YCount, Color);
+		}
+		PlotPixel(XCount, YCount, Color);
+		XCount++;
+	}
+}
+
+void Bitmap::PlotPixel(unsigned int X, unsigned int Y, unsigned char Color)
+{
+	//printf("Plot X:%d Y:%d\n", X, Y);
+	if((X < Width) && (Y < Height))
+	{
+		BitmapData[X + (Y * Width)] = Color;
+	}
 }
 
 Bitmap::~Bitmap()

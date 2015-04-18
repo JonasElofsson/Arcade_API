@@ -7,7 +7,8 @@ Sound::Sound(char *FileName, int WantedSampleFreq)
   FILE *file;
     
   file = fopen(FileName, "rb");
-  
+  printf("Opened %s\n", FileName);
+  fflush(stdout);
   fread((void*)&WH, sizeof(WAV_Header), 1, file);
   
   signed char Data[10];
@@ -44,13 +45,11 @@ Sound::Sound(char *FileName, int WantedSampleFreq)
     
     while(FreqCounter >= WH.SampleRate)
     {
-      //Sample += ((unsigned int)Data[3] + 128);
-      //Sample /= 2;
       int Sample = Data[1];
       if(TotalBytesPerSample == 4)
       {
-	Sample += Data[3];
-	Sample /= 2;
+				Sample += Data[3];
+				Sample /= 2;
       }
       
       SoundData[i] = (signed char)Sample;

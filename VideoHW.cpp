@@ -14,6 +14,8 @@ VideoHW::VideoHW(void)
   printf("ret:%d\n", ret);
   
   wiringPiSetupGpio();
+
+  SH = (SoundHandler*)0;
 }
 
 VideoHW::~VideoHW(void)
@@ -58,6 +60,7 @@ unsigned char VideoHW::write_data(int Adr, unsigned char* Data, int length, int 
 unsigned char VideoHW::w_data(int Adr, unsigned char* Data, int length, int wrap)
 {
     int i, retVal;
+
     struct spi_ioc_transfer spi;
     //printf("Sending %d bytes...", length);
         
@@ -83,16 +86,18 @@ unsigned char VideoHW::w_data(int Adr, unsigned char* Data, int length, int wrap
     
     retVal = ioctl (SPIDescriptor, SPI_IOC_MESSAGE(1), &spi);
     
-//    printf("Length: %d\n", spi.len);
-//    printf("Descr: %d\n", SPIDescriptor);
-//    printf("Tx: %d\n", spiBufTx);
-//    printf("Rx: %d\n", spiBufRx);
-    
-    
-    
     if(retVal < 0)
       printf("Write to SPI Device failed! Error: %d Descr:%d Errno:%d\n", retVal, SPIDescriptor, errno);
-   
+
+    int SoundBytesLeft = spiBufRx[length];
+    SoundBytesLeft *= 8;
+    
+    if((SoundBytesLeft < 1000) && SH)
+    {
+    	WriteSoundData(1000);
+    	return spiBufRx[0] + (1500/8);
+    }
+    
     return spiBufRx[0];
 }
 
@@ -135,4 +140,35 @@ void VideoHW::WaitForVSync(void)
   int current = digitalRead(25);
   while(digitalRead(25) == current);
 }
-  
+
+void VideoHW::SetSoundHandler(SoundHandler *Sh)
+{
+	SH = Sh;
+}
+
+void VideoHW::UpdateSound(void)
+{
+	unsigned char Dummy = 0;
+
+	if(!SH)return;
+
+	int SoundBytesLeft = w_data(0x8F000, &Dummy, 1, 0);
+	SoundBytesLeft *= 8;
+//	printf("SBL:%d\n", SoundBytesLeft);
+	WriteSoundData(2000 - SoundBytesLeft);
+}
+
+void VideoHW::WriteSoundData(int bytes)
+{
+
+	if(!SH) return;
+
+	unsigned char SoundData[2048];
+
+	for(int i = 0; i < bytes; i++)
+	{
+		SoundData[i] = (unsigned char)SH->GetSample() + 128;
+	}
+	write_data(0x88000, (unsigned char*)SoundData, bytes, 0);
+}
+

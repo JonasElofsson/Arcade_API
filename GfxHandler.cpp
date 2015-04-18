@@ -123,6 +123,37 @@ void GfxHandler::UploadColor(void)
   HW->write_data(0x82000, (unsigned char*)Color, 1024, 0);
 }
 
+void GfxHandler::UploadDimmedColor(unsigned char Value)
+{
+	unsigned char DC[1024];
+	for(int i = 0; i <= 1023; i++)
+	{
+		DC[i] = (unsigned char)((((unsigned int)(((unsigned char*)Color)[i])) * (unsigned int)Value) / 256);
+	}
+	HW->write_data(0x82000, DC, 1024, 0);
+}
+
+unsigned char GfxHandler::AddColor(unsigned char R, unsigned char G, unsigned char B)
+{
+	unsigned int color = R;
+	color = (color << 8) | G;
+	color = (color << 8) | B;
+
+	printf("Color: %08X\n", color);
+
+	for(int j = 1; j < NrOfColors; j++)
+	{
+	  if(color == Color[j])
+	  {
+	    return j;
+	  }
+	}
+
+	Color[NrOfColors] = color;
+	NrOfColors++;
+	return NrOfColors - 1;
+}
+
 GfxHandler::~GfxHandler(void)
 {
   for(int i = 0; i < NrOfShapes; i++) delete myShapes[i];

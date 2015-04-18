@@ -6,6 +6,7 @@
 #include <sys/ioctl.h>
 #include <linux/spi/spidev.h>
 #include <stdint.h>
+#include "Sound.h"
 
 
 class VideoHW
@@ -18,6 +19,8 @@ public:
   
   unsigned char SplitBuf[4096];
   
+  SoundHandler *SH;
+
   unsigned char write_data(int Adr, unsigned char* Data, int length, int wrap);
   unsigned char w_data(int Adr, unsigned char* Data, int length, int wrap);
   void setSprite(int SpriteNr, int X, int Y, int Shape, int Visible, int Layer);
@@ -25,6 +28,9 @@ public:
   void setBGColor(unsigned char c);
   void BitmapEnable(unsigned char Bitmap);
   
+  void WriteSoundData(int bytes);
+  void SetSoundHandler(SoundHandler *Sh);
+  void UpdateSound(void);
   void Update();
   void WaitForVSync(void);
   VideoHW(void);

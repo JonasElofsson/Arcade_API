@@ -52,12 +52,16 @@ public:
   unsigned char *BitmapData;
   
   Bitmap(char* filename, VideoHW* vHW);
+  Bitmap(int SizeX, int SizeY, VideoHW* vHW);
   ~Bitmap();
   
   void UploadBitmap(int BitMap_X, int BitMap_Y, int HWBitmap, int Dest_X, int Dest_Y, int Size_X, int Size_Y);
   void FillHWBitmap(int HWBitmap, int Dest_X, int Dest_Y, int Width, int Height, unsigned char Value);
   void UploadColor(void);
   
+  void DrawLine(int X, int Y, int x, int y, unsigned char Color);
+  void PlotPixel(unsigned int X, unsigned int Y, unsigned char Color);
+
 };
 
 #endif

@@ -32,7 +32,10 @@ public:
   void NormalizeColors(unsigned char* Pixels, int NrOfPixels, unsigned int* Colors);
   
   void UploadColor(void);
+  void UploadDimmedColor(unsigned char Value);
   
+  unsigned char AddColor(unsigned char R, unsigned char G, unsigned char B);
+
   GfxHandler(VideoHW* vHW);
   ~GfxHandler(void);
 };
