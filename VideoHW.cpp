@@ -15,6 +15,28 @@ VideoHW::VideoHW(void)
   
   wiringPiSetupGpio();
 
+  pinMode(2, INPUT);
+  pinMode(3, INPUT);
+  pinMode(14, INPUT);
+  pinMode(15, INPUT);
+  pinMode(4, INPUT);
+  pinMode(17, INPUT);
+  pinMode(18, INPUT);
+  pinMode(27, INPUT);
+  pinMode(22, INPUT);
+  pinMode(23, INPUT);
+  pinMode(24, INPUT);
+  pinMode(25, INPUT);
+  pinMode(5, INPUT);
+  pinMode(6, INPUT);
+  pinMode(12, INPUT);
+  pinMode(13, INPUT);
+  pinMode(19, INPUT);
+  pinMode(16, INPUT);
+  pinMode(26, INPUT);
+  pinMode(20, INPUT);
+  pinMode(21, INPUT);
+
   SH = (SoundHandler*)0;
 }
 
@@ -107,11 +129,25 @@ void VideoHW::setSprite(int SpriteNr, int X, int Y, int Shape, int Visible, int 
 
   SPI_DATA[3] = Shape;
   SPI_DATA[0] = Y;
-  SPI_DATA[1] = ((X & 0x100) >> 8) | (Visible << 7);
+  SPI_DATA[1] = ((Y & 0x100) >> 7) | ((X & 0x100) >> 8) | (Visible << 7);
   SPI_DATA[2] = X;
   SPI_DATA[4] = Layer;
   
   write_data(0x81000 + (16 * SpriteNr), SPI_DATA, 5, 0);
+}
+
+void VideoHW::setSpriteWindow(int SpriteNr, unsigned int X, unsigned int Y, unsigned int x, unsigned int y)
+{
+  unsigned char SPI_DATA[6];
+
+  SPI_DATA[0] = X;
+  SPI_DATA[1] = X >> 8;
+  SPI_DATA[2] = Y;
+  SPI_DATA[3] = x;
+  SPI_DATA[4] = x >> 8;
+  SPI_DATA[5] = y;
+
+  write_data(0x81008 + (16 * SpriteNr), SPI_DATA, 6, 0);
 }
 
 void VideoHW::setBitmapXYOffset(int Bitmap, int x, int y)
@@ -133,6 +169,20 @@ void VideoHW::setBGColor(unsigned char c)
 void VideoHW::BitmapEnable(unsigned char Bitmap)
 {
   write_data(0x80009, &Bitmap, 1, 0);
+}
+
+void VideoHW::SetBitmapWindow(int bitmap, unsigned int X, unsigned int Y, unsigned int x, unsigned int y)
+{
+	unsigned char SPI_DATA[6];
+
+	SPI_DATA[0] = X;
+	SPI_DATA[1] = X >> 8;
+	SPI_DATA[2] = Y;
+	SPI_DATA[3] = x;
+	SPI_DATA[4] = x >> 8;
+	SPI_DATA[5] = y;
+
+	write_data(0x80010 + (bitmap * 0x08), SPI_DATA, 6, 0);
 }
 
 void VideoHW::WaitForVSync(void)
@@ -172,3 +222,45 @@ void VideoHW::WriteSoundData(int bytes)
 	write_data(0x88000, (unsigned char*)SoundData, bytes, 0);
 }
 
+unsigned char VideoHW::ReadPlayer(int player)
+{
+	unsigned char rValue = 0;
+
+	if(player == 1)
+	{
+		if(!digitalRead(17)) rValue |= 0x80;
+		if(!digitalRead(27)) rValue |= 0x40;
+		if(!digitalRead(23)) rValue |= 0x20;
+		if(!digitalRead(21)) rValue |= 0x10;
+		if(!digitalRead(26)) rValue |= 0x08;
+		if(!digitalRead(19)) rValue |= 0x04;
+		if(!digitalRead(12)) rValue |= 0x02;
+		if(!digitalRead(5)) rValue |= 0x01;
+	}
+
+	if(player == 2)
+	{
+		if(!digitalRead(15)) rValue |= 0x80;
+		if(!digitalRead(18)) rValue |= 0x40;
+		if(!digitalRead(22)) rValue |= 0x20;
+		if(!digitalRead(24)) rValue |= 0x10;
+		if(!digitalRead(20)) rValue |= 0x08;
+		if(!digitalRead(16)) rValue |= 0x04;
+		if(!digitalRead(13)) rValue |= 0x02;
+		if(!digitalRead(6)) rValue |= 0x01;
+	}
+
+	return rValue;
+}
+
+unsigned char VideoHW::ReadButtons(void)
+{
+	unsigned char rValue = 0;
+
+	if(!digitalRead(14)) rValue |= 0x80;
+	if(!digitalRead(4)) rValue |= 0x40;
+	if(!digitalRead(3)) rValue |= 0x20;
+	if(!digitalRead(2)) rValue |= 0x10;
+
+	return rValue;
+}

@@ -24,15 +24,19 @@ public:
   unsigned char write_data(int Adr, unsigned char* Data, int length, int wrap);
   unsigned char w_data(int Adr, unsigned char* Data, int length, int wrap);
   void setSprite(int SpriteNr, int X, int Y, int Shape, int Visible, int Layer);
+  void setSpriteWindow(int SpriteNr, unsigned int X, unsigned int Y, unsigned int x, unsigned int y);
   void setBitmapXYOffset(int Bitmap, int x, int y);
   void setBGColor(unsigned char c);
   void BitmapEnable(unsigned char Bitmap);
+  void SetBitmapWindow(int bitmap, unsigned int X, unsigned int Y, unsigned int x, unsigned int y);
   
   void WriteSoundData(int bytes);
   void SetSoundHandler(SoundHandler *Sh);
   void UpdateSound(void);
   void Update();
   void WaitForVSync(void);
+  unsigned char ReadPlayer(int player);
+  unsigned char ReadButtons(void);
   VideoHW(void);
   ~VideoHW(void);
 };
