@@ -3,7 +3,7 @@
 
 #include "VideoHW.h"
 
-const unsigned int BitmapHWAdress[3] = {0x60000,0x40000,0x20000};
+//const unsigned int BitmapHWAdress[3] = {0x60000,0x40000,0x20000};
   
 
 class Bitmap
@@ -57,6 +57,7 @@ public:
   
   void UploadBitmap(int BitMap_X, int BitMap_Y, int HWBitmap, int Dest_X, int Dest_Y, int Size_X, int Size_Y);
   void FillHWBitmap(int HWBitmap, int Dest_X, int Dest_Y, int Width, int Height, unsigned char Value);
+  void Rotate(int Rot);
   void UploadColor(void);
   
   void DrawLine(int X, int Y, int x, int y, unsigned char Color);

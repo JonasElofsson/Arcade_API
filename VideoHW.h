@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include "Sound.h"
 
+const unsigned int BitmapHWAdress[3] = {0x60000,0x40000,0x20000};
 
 class VideoHW
 {

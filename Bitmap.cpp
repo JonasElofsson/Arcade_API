@@ -1,6 +1,7 @@
 #include "Bitmap.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <cstring>
 #include "VideoHW.h"
 
 Bitmap::Bitmap(int SizeX, int SizeY, VideoHW* vHW)
@@ -30,6 +31,8 @@ Bitmap::Bitmap(char* fileName, VideoHW* vHW)
     int Rest;
     unsigned char RestRead[4];
     
+    printf("Loading bitmap %s...\n", fileName);
+
     fread((void*)&Signature, 2, 1, file);
     
     fread((void*)&BMP_H, sizeof(BMP_Header), 1, file);
@@ -67,6 +70,30 @@ Bitmap::Bitmap(char* fileName, VideoHW* vHW)
     }
 
     fclose(file);
+}
+
+void Bitmap::Rotate(int Rot)
+{
+	printf("Rotating bitmap... ");
+
+	unsigned char *NewBitmap = (unsigned char*)malloc(Width * Height);
+	for(int a = 0; a < Height; a++)
+	{
+		for(int b = 0; b < Width; b++)
+		{
+			int newpos = ((Height - 1) - a) + (Height * b);
+			int oldpos = b + (a * Width);
+			NewBitmap[newpos] = BitmapData[oldpos];
+		}
+	}
+
+	int Swap = Width;
+	Width = Height;
+	Height = Swap;
+
+	memcpy(BitmapData, NewBitmap, Width * Height);
+	//free(NewBitmap);
+	printf("Bitmap was rotated!\n");
 }
 
 unsigned char Temp[131000];

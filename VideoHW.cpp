@@ -38,6 +38,12 @@ VideoHW::VideoHW(void)
   pinMode(21, INPUT);
 
   SH = (SoundHandler*)0;
+
+  for(int i = 0; i < 27; i++)
+  {
+  	setSpriteWindow(i, 0, 0, 320, 240);
+  	setSprite(i, 0, 0, 0, 0, 0);
+  }
 }
 
 VideoHW::~VideoHW(void)

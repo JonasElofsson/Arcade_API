@@ -50,6 +50,7 @@ public:
   ~SpriteShape();
   
   void UploadShape(int myShapeNr, int HWShapeNr);
+  void Rotate(int Rot);
   
   void UploadColor(void);
   

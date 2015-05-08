@@ -1,6 +1,7 @@
 #include "Sprite.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <cstring>
 #include "VideoHW.h"
 
 SpriteShape::SpriteShape(char* fileName, VideoHW* vHW)
@@ -49,37 +50,19 @@ SpriteShape::SpriteShape(char* fileName, VideoHW* vHW)
       
       for(int r = 0; r < 16; r++)
       {
-	for(int p = 0; p < 32; p++)
-	{
-	  uc = SD[SpriteCounter][(r * 32) + p];
-	  SD[SpriteCounter][(r * 32) + p] = SD[SpriteCounter][((31 - r) * 32) + p];
-	  SD[SpriteCounter][((31 - r) * 32) + p] = uc;
-	}
+				for(int p = 0; p < 32; p++)
+				{
+					uc = SD[SpriteCounter][(r * 32) + p];
+					SD[SpriteCounter][(r * 32) + p] = SD[SpriteCounter][((31 - r) * 32) + p];
+					SD[SpriteCounter][((31 - r) * 32) + p] = uc;
+				}
       }
-	
-/*      for(int y = 0; y < 32; y++)
-      {
-	printf("\n");
-	
-	for(int x = 0; x < 32; x++)
-	{
-	  if(SD[SpriteCounter][x + (y*32)]) printf("*");
-	  else printf(" ");
-	}
-      }
-*/      
-      
-//      printf(".");
     }
-               
-//    printf(" done!\n");
-    
     fclose(file);
 }
 
 void SpriteShape::UploadShape(int myShapeNr, int HWShapeNr)
 {
-  //printf("Writing 1024 bytes to 0x%06X\n", 1024*HWShapeNr);
   HW->write_data(1024 * HWShapeNr, SD[myShapeNr], 1024, 0);
 }
 
@@ -87,6 +70,34 @@ void SpriteShape::UploadColor(void)
 {
   HW->write_data(0x82000, (unsigned char*)Color, 1024, 0);
 }
+
+void SpriteShape::Rotate(int Rot)
+{
+	unsigned char FlipData[1024];
+	unsigned char *SpriteData;
+
+
+	for(int s = 0; s < NrOfShapes; s++)
+	{
+		SpriteData = SD[s];
+		for(int i = 0; i < 1024; i++)
+		{
+			FlipData[i] = SpriteData[i];
+		}
+
+		for(int a = 0; a < 32; a++)
+		{
+			for(int b = 0; b < 32; b++)
+			{
+				int newpos = (31 - a) + (32 * b);
+				int oldpos = b + (a * 32);
+				//printf("n: %d o: %d\n", newpos, oldpos);
+				SpriteData[newpos] = FlipData[oldpos];
+			}
+		}
+	}
+}
+
 
 SpriteShape::~SpriteShape()
 {
