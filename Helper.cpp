@@ -7,18 +7,17 @@
 
 #include "Helper.h"
 
-bool Helper::SpriteIsFree[NrOfSprites];
-bool Helper::ShapeIsFree[NrOfShapes];
-
+bool Helper::SpriteIsFree[Nr_Of_Sprites];
+bool Helper::ShapeIsFree[Nr_Of_Shapes];
 
 void Helper::Init(void)
 {
-	for(int i = 0; i < NrOfSprites; i++)
+	for(int i = 0; i < Nr_Of_Sprites; i++)
 	{
 		SpriteIsFree[i] = true;
 	}
 
-	for(int i = 0; i < NrOfShapes; i++)
+	for(int i = 0; i < Nr_Of_Shapes; i++)
 	{
 		ShapeIsFree[i] = true;
 	}
@@ -26,7 +25,7 @@ void Helper::Init(void)
 
 int Helper::GetSprite(void)
 {
-	for(int i = 0; i < NrOfSprites; i++)
+	for(int i = 0; i < Nr_Of_Sprites; i++)
 	{
 		if(SpriteIsFree[i])
 		{
@@ -44,7 +43,7 @@ void Helper::PutSprite(int SpriteNr)
 
 int Helper::GetShape(void)
 {
-	for(int i = 0; i < NrOfShapes; i++)
+	for(int i = 0; i < Nr_Of_Shapes; i++)
 	{
 		if(ShapeIsFree[i])
 		{
@@ -59,6 +58,4 @@ void Helper::PutShape(int ShapeNr)
 {
 	ShapeIsFree[ShapeNr] = true;
 }
-
-
 

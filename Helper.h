@@ -8,15 +8,15 @@
 #ifndef HELPER_H_
 #define HELPER_H_
 
-#define NrOfSprites 27
-#define NrOfShapes 255
+#define Nr_Of_Sprites 27
+#define Nr_Of_Shapes 255
 
 class Helper
 {
 public:
 
-	static bool SpriteIsFree[NrOfSprites];
-	static bool ShapeIsFree[NrOfShapes];
+	static bool SpriteIsFree[Nr_Of_Sprites];
+	static bool ShapeIsFree[Nr_Of_Shapes];
 
 	static void Init(void);
 
