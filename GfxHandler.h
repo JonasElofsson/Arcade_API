@@ -26,10 +26,10 @@ public:
   int NrOfColors;
   
   SpriteShape* AddSpriteShape(char* filename);
-  Bitmap* AddBitmap(char* filename);
+  Bitmap* AddBitmap(char* filename, bool UseTransparancy);
   Font* AddFont(char* filename, int SizeX, int SizeY, char *UsedCharacters);
   
-  void NormalizeColors(unsigned char* Pixels, int NrOfPixels, unsigned int* Colors);
+  void NormalizeColors(unsigned char* Pixels, int NrOfPixels, unsigned int* Colors, bool UseTransparancy);
   
   void UploadColor(void);
   void UploadDimmedColor(unsigned char Value);
