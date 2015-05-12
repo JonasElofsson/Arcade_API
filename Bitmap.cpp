@@ -96,7 +96,7 @@ void Bitmap::Rotate(int Rot)
 	printf("Bitmap was rotated!\n");
 }
 
-unsigned char Temp[131000];
+unsigned char Temp[131072];
 void Bitmap::UploadBitmap(int BitMap_X, int BitMap_Y, int HWBitmap, int Dest_X, int Dest_Y, int Size_X, int Size_Y)
 {
   int DestAddr = BitmapHWAdress[HWBitmap] + Dest_X + (Dest_Y * 512);

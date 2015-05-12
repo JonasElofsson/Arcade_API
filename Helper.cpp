@@ -7,19 +7,21 @@
 
 #include "Helper.h"
 
-bool Helper::SpriteIsFree[Nr_Of_Sprites];
-bool Helper::ShapeIsFree[Nr_Of_Shapes];
+int Helper::SpriteIsFree[Nr_Of_Sprites];
+ShapeInfo Helper::Shapes[Nr_Of_Shapes];
 
 void Helper::Init(void)
 {
 	for(int i = 0; i < Nr_Of_Sprites; i++)
 	{
-		SpriteIsFree[i] = true;
+		SpriteIsFree[i] = 1;
 	}
 
 	for(int i = 0; i < Nr_Of_Shapes; i++)
 	{
-		ShapeIsFree[i] = true;
+		Shapes[i].SS = (SpriteShape*)0;
+		Shapes[i].ShapeNr = -1;
+		Shapes[i].isUsed = 0;
 	}
 }
 
@@ -27,35 +29,91 @@ int Helper::GetSprite(void)
 {
 	for(int i = 0; i < Nr_Of_Sprites; i++)
 	{
-		if(SpriteIsFree[i])
+		if(SpriteIsFree[i] > 0)
 		{
-			SpriteIsFree[i] = false;
+			SpriteIsFree[i] = 0;
+//			printf("Sprite %d returned.\n", i);
 			return i;
 		}
+//		printf("S:%d %d\n", i, SpriteIsFree[i]);
 	}
+	printf("Warning! Out of sprites!\n");
 	return 0; //This will not be good...
 }
 
 void Helper::PutSprite(int SpriteNr)
 {
-	SpriteIsFree[SpriteNr] = true;
+	SpriteIsFree[SpriteNr] = 1;
 }
 
-int Helper::GetShape(void)
+int Helper::GetShape(SpriteShape* SS, int ShapeNr)
 {
+	int FreeShape = -1;
+
 	for(int i = 0; i < Nr_Of_Shapes; i++)
 	{
-		if(ShapeIsFree[i])
+		if((Shapes[i].isUsed) && (Shapes[i].SS == SS) && (Shapes[i].ShapeNr == ShapeNr))
 		{
-			ShapeIsFree[i] = false;
-			return i;
+			Shapes[i].isUsed++;
+			return i; //Already had this in RAM!
+		}
+
+		if((Shapes[i].isUsed == 0) && (FreeShape == -1)) FreeShape = i; //This one is free
+	}
+
+	if(FreeShape == -1)	return 0; //Not good
+
+	Shapes[FreeShape].SS = SS;
+	Shapes[FreeShape].ShapeNr = ShapeNr;
+	Shapes[FreeShape].isUsed = 1;
+
+	return FreeShape;
+}
+
+int Helper::UploadShapeIfNeeded(SpriteShape* SS, int ShapeNr)
+{
+	int HWShapeNr = GetShape(SS, ShapeNr);
+
+	if(Shapes[HWShapeNr].isUsed == 1) SS->UploadShape(ShapeNr, HWShapeNr);
+
+	return HWShapeNr;
+}
+
+void Helper::PutShape(int HWShapeNr)
+{
+	if(Shapes[HWShapeNr].isUsed > 0) Shapes[HWShapeNr].isUsed--;
+	else Shapes[HWShapeNr].isUsed = 0;
+}
+
+void Helper::Info(void)
+{
+	int j = 0;
+
+	printf("Helper info:\nUsed sprites:");
+
+	for(int i = 0; i < Nr_Of_Sprites; i++)
+	{
+		if(SpriteIsFree[i] != 0)
+		{
+			printf("F");
+		}
+		else
+		{
+			j++;
+			printf("*");
 		}
 	}
-	return 0; //Not good
-}
 
-void Helper::PutShape(int ShapeNr)
-{
-	ShapeIsFree[ShapeNr] = true;
-}
+	printf(" (%d)\n", j);
 
+	j = 0;
+	for(int i = 0; i < Nr_Of_Sprites; i++)
+	{
+		if(Shapes[i].isUsed != 0)
+		{
+			j++;
+		}
+	}
+
+	printf("Used shapes:%d\n", j);
+}

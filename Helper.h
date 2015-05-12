@@ -8,24 +8,37 @@
 #ifndef HELPER_H_
 #define HELPER_H_
 
+#include "Sprite.h"
+
 #define Nr_Of_Sprites 27
 #define Nr_Of_Shapes 255
+
+typedef struct Sh
+{
+	int isUsed;
+	SpriteShape* SS;
+	int ShapeNr;
+}ShapeInfo;
+
 
 class Helper
 {
 public:
 
-	static bool SpriteIsFree[Nr_Of_Sprites];
-	static bool ShapeIsFree[Nr_Of_Shapes];
+
+	static int SpriteIsFree[Nr_Of_Sprites];
+	static ShapeInfo Shapes[Nr_Of_Shapes];
 
 	static void Init(void);
 
 	static int GetSprite(void);
 	static void PutSprite(int SpriteNr);
 
-	static int GetShape(void);
+	static int GetShape(SpriteShape* SS, int ShapeNr);
+	static int UploadShapeIfNeeded(SpriteShape* SS, int ShapeNr);
 	static void PutShape(int ShapeNr);
 
+	static void Info(void);
 };
 
 #endif /* HELPER_H_ */
