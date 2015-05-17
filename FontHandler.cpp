@@ -1,6 +1,7 @@
 #include "FontHandler.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <cstring>
 #include "VideoHW.h"
 
 Font::Font(char* filename, VideoHW* vHW, int SizeX, int SizeY, char *UsedCharacters)
@@ -55,9 +56,9 @@ Font::Font(char* filename, VideoHW* vHW, int SizeX, int SizeY, char *UsedCharact
      
       for(int row = 0; row < Size_Y; row++)
       {
-	int FilePos = BMP_H.FileOffsetToPixelArray + ((NrOfCharacters - FontCounter - 1) * Size_X * Size_Y) + ((Size_Y - row - 1) * Size_X);
-	fseek(file, FilePos, SEEK_SET);
-	fread(((void*)&(FD[CurrentCharacter][row * Size_X])), Size_X, 1, file);
+				int FilePos = BMP_H.FileOffsetToPixelArray + ((NrOfCharacters - FontCounter - 1) * Size_X * Size_Y) + ((Size_Y - row - 1) * Size_X);
+				fseek(file, FilePos, SEEK_SET);
+				fread(((void*)&(FD[CurrentCharacter][row * Size_X])), Size_X, 1, file);
       }
     }
     printf("\n");
@@ -95,6 +96,64 @@ void Font::PrintString(char* String, int X, int Y, int Bitmap)
     SCounter++;
   }
 }
+
+void Font::VPrintString(char* String, int X, int Y, int Bitmap)
+{
+  int Y_ = Y;
+  int SCounter = 0;
+  int DestAddr;
+
+  while(String[SCounter] != 0)
+  {
+    if(FD[String[SCounter]])
+    {
+      DestAddr = BitmapHWAdress_[Bitmap] + X + (Y * 512);
+      HW->write_data(DestAddr, FD[String[SCounter]], Size_X * Size_Y, Size_X);
+    }
+
+    if(String[SCounter] == '\n')
+    {
+      Y = Y_;
+      X -= Size_X + 1;
+    }
+    else
+    {
+      Y += Size_Y;
+    }
+    SCounter++;
+  }
+}
+
+void Font::Rotate(void)
+{
+	printf("Rotating font... ");
+
+	unsigned char NewBitmap[Size_X * Size_Y];
+
+	for(int i = 0; i < 256; i++)
+	{
+		if(FD[i] != (unsigned char*)0)
+		{
+			for(int a = 0; a < Size_Y; a++)
+			{
+				for(int b = 0; b < Size_X; b++)
+				{
+					int newpos = ((Size_Y - 1) - a) + (Size_Y * b);
+					int oldpos = b + (a * Size_X);
+					NewBitmap[newpos] = FD[i][oldpos];
+				}
+			}
+			memcpy(FD[i], NewBitmap, Size_X * Size_Y);
+		}
+	}
+
+	int Swap = Size_X;
+	Size_X = Size_Y;
+	Size_Y = Swap;
+
+	printf("Font was rotated!\n");
+}
+
 
 Font::~Font()
 {

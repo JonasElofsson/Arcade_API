@@ -52,9 +52,12 @@ public:
   ~Font();
   
   void PrintString(char* String, int X, int Y, int Bitmap);
+  void VPrintString(char* String, int X, int Y, int Bitmap);
   
   void UploadColor(void);
   
+  void Rotate(void);
+
 };
 
 #endif
