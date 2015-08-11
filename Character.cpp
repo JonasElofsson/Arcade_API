@@ -51,7 +51,67 @@ CharacterHandler::CharacterHandler(SoundHandler* SH, char* path)
 	  closedir(d);
 
 	  printf("All lines loaded!\n");
+
+	  Volume = 50;
+
+	  myCurrentDialogLine = (DialogLine*)0;
+	  isDoingDialogue = false;
 	}
+}
+
+void CharacterHandler::DoDialog(void)
+{
+	static Sound *mySound = (Sound*)0;
+	static DialogueState DS = WAITING;
+	static int DelayCounter;
+
+	switch(DS)
+	{
+		case WAITING:
+			if(myCurrentDialogLine)
+			{
+				printf("Speaker: %d Line: %d\n", myCurrentDialogLine->Speaker, myCurrentDialogLine->Line); fflush(stdout);
+				SayRandom(myCurrentDialogLine->Speaker, myCurrentDialogLine->Line);
+				mySound = S;
+				DS = TALKING;
+			}
+		break;
+
+		case TALKING:
+			if(mySound->HasEnded())
+			{
+				DelayCounter = 0;
+				DS = PAUSING;
+			}
+		break;
+
+		case PAUSING:
+			DelayCounter++;
+			if(DelayCounter >= myCurrentDialogLine->Pause)
+			{
+				myCurrentDialogLine++;
+				if((myCurrentDialogLine->Line == 0) && (myCurrentDialogLine->Pause == 0) && (myCurrentDialogLine->Speaker == 0))
+				{
+					myCurrentDialogLine = (DialogLine*)0;
+					DS = WAITING;
+					isDoingDialogue = false;
+				}
+				else
+				{
+					printf("Speaker: %d Line: %d\n", myCurrentDialogLine->Speaker, myCurrentDialogLine->Line); fflush(stdout);
+					SayRandom(myCurrentDialogLine->Speaker, myCurrentDialogLine->Line);
+					mySound = S;
+					DS = TALKING;
+				}
+			}
+		break;
+	}
+}
+
+
+void CharacterHandler::SetVolume(int V)
+{
+	Volume = V;
 }
 
 void CharacterHandler::AddVariant(char* file, int Ch, int Li)
@@ -67,6 +127,8 @@ void CharacterHandler::AddVariant(char* file, int Ch, int Li)
 		{
 			Characters[Ch]->Lines[i] = (Line*)0;
 		}
+
+		Characters[Ch]->usage = 0;
 	}
 	else
 		printf("Character already created.");
@@ -83,12 +145,67 @@ void CharacterHandler::AddVariant(char* file, int Ch, int Li)
 
 	printf("Loading sound [%s].", file);
 	Characters[Ch]->Lines[Li]->Variant[Characters[Ch]->Lines[Li]->Variants] = new Sound(file, 44100);
+	Characters[Ch]->Lines[Li]->usage[Characters[Ch]->Lines[Li]->Variants] = 0;
 	Characters[Ch]->Lines[Li]->Variants++;
 
 	printf("loaded.\n");
 }
 
-void CharacterHandler::SayRandom(int aLine, int volume)
+void CharacterHandler::SayRandom(int aChar, int aLine)
+{
+	int SelectedV = 0;
+
+	if(Characters[aChar]->Lines[aLine]->Variants > 1)
+	{
+		//Find the lowest usage lines
+		Line * myLine = Characters[aChar]->Lines[aLine];
+
+		int lowest = myLine->usage[0];
+		for(int i = 0; i < myLine->Variants; i++)
+		{
+			if(myLine->usage[i] < lowest)
+			{
+				lowest = myLine->usage[i];
+			}
+
+			int LowList[NrOfVariants];
+			int NrOfLows = 0;
+			for(int i = 0; i < myLine->Variants; i++)
+			{
+				if(myLine->usage[i] == lowest)
+				{
+					LowList[NrOfLows] = i;
+					NrOfLows++;
+				}
+			}
+			SelectedV = LowList[rand() % NrOfLows];
+		}
+
+		for(int i = 0; i < myLine->Variants; i++)
+		{
+			if(myLine->usage[i] > 0)
+			{
+				myLine->usage[i]--;
+			}
+		}
+
+		myLine->usage[SelectedV] = 1 + (myLine->Variants / 2);
+	}
+
+	printf(" Variant %d.", SelectedV); fflush(stdout);
+
+	S = Characters[aChar]->Lines[aLine]->Variant[SelectedV];
+	S->current_pos = 0;
+	S->loop = false;
+	S->speed = 100;
+	S->volume = Volume;
+
+	mySH->Play(S);
+
+	printf(" Playing.\n"); fflush(stdout);
+}
+
+void CharacterHandler::SayRandom(int aLine)
 {
 	int NrOfChars = 0;
 	int CharList[NrOfCharacters];
@@ -109,34 +226,257 @@ void CharacterHandler::SayRandom(int aLine, int volume)
 
 	if(NrOfChars)
 	{
-		int SelectedC = 0;
+		int SelectedC = CharList[0];
 		int SelectedV = 0;
-
-		Sound* S;
 
 		if(NrOfChars > 1)
 		{
+			//Find out the lowest usage
+			int lowest = Characters[CharList[0]]->usage;
+			for(int i = 0; i < NrOfChars; i++)
+			{
+				if(Characters[CharList[i]]->usage < lowest)
+				{
+					lowest = Characters[CharList[i]]->usage;
+				}
+			}
+			int LowList[NrOfCharacters];
+			int NrOfLows = 0;
+			for(int i = 0; i < NrOfChars; i++)
+			{
+				if(Characters[CharList[i]]->usage == lowest)
+				{
+					LowList[NrOfLows] = CharList[i];
+					NrOfLows++;
+				}
+			}
 			//Randomize which to use!
-			SelectedC = CharList[rand() % NrOfChars];
+			SelectedC = LowList[rand() % NrOfLows];
 		}
+
+		for(int i = 0; i < NrOfChars; i++)
+		{
+			if(Characters[CharList[i]]->usage > 0)
+			{
+				Characters[CharList[i]]->usage--;
+			}
+		}
+
+		Characters[SelectedC]->usage = 1 + (NrOfChars / 2);
 
 		printf(" Character %d.", SelectedC); fflush(stdout);
 
-		if(Characters[SelectedC]->Lines[aLine]->Variants > 1)
+		SayRandom(SelectedC, aLine);
+	}
+}
+
+void CharacterHandler::SayDialogue(DialogLine* DL)
+{
+	int NoLines = 0;
+
+	//First check how many lines should be spoken
+
+	while(!((DL[NoLines].Speaker == 0) && (DL[NoLines].Line == 0) && (DL[NoLines].Pause == 0)))
+	{
+		NoLines++;
+	}
+
+	//Now, how many speakers, and which?
+	int Speakers[NrOfCharacters];
+	int NoSpeakers = 0;
+
+	for(int i = 0; i < NoLines; i++)
+	{
+		bool Found = false;
+
+		for(int j = 0; j < NoSpeakers; j++)
 		{
-			SelectedV = rand() % Characters[SelectedC]->Lines[aLine]->Variants;
+			if(Speakers[j] == DL[i].Speaker) Found = true;
 		}
 
-		printf(" Variant %d.", SelectedV); fflush(stdout);
-
-		S = Characters[SelectedC]->Lines[aLine]->Variant[SelectedV];
-		S->current_pos = 0;
-		S->loop = false;
-		S->speed = 100;
-		S->volume = volume;
-
-		mySH->Play(S);
-
-		printf(" Playing.\n"); fflush(stdout);
+		if(!Found)
+		{
+			Speakers[NoSpeakers] = DL[i].Speaker;
+			NoSpeakers++;
+		}
 	}
+
+	//Now fix the DL list so that the speakers are numbered from 0 and up.
+
+	for(int i = 0; i < NoLines; i++)
+	{
+		for(int j = 0; j < NoSpeakers; j++)
+		{
+			if(DL[i].Speaker == Speakers[j])
+			{
+				DL[i].Speaker = j;
+			}
+		}
+	}
+
+	//Make one list for each speaker with it's lines
+
+	int SLines[NoSpeakers][NrOfLines];
+	int NLines[NoSpeakers];
+
+	for(int i = 0; i < NoSpeakers; i++)
+	{
+		NLines[i] = 0;
+		for(int j = 0; j < NoLines; j++)
+		{
+			if(DL[j].Speaker == i)
+			{
+				SLines[i][NLines[i]] = DL[j].Line;
+				NLines[i]++;
+			}
+		}
+	}
+
+	//Get a list of candidates for each speaker
+
+	printf("Candidates:\n");
+
+	int Candidates[NoSpeakers][NrOfCharacters];
+	int NoCandidates[NoSpeakers];
+
+	for(int i = 0; i < NoSpeakers; i++)
+	{
+		NoCandidates[i] = 0;
+
+		for(int j = 0; j < NrOfCharacters; j++)
+		{
+			if(Characters[j])
+			{
+				if(CharacterHasLines(j, NLines[i], SLines[i]))
+				{
+					Candidates[i][NoCandidates[i]] = j;
+
+					printf("Speaker:%d Character:%d\n", i, j);
+
+					NoCandidates[i]++;
+				}
+			}
+		}
+	}
+
+
+	printf("Before random:\n");
+
+	for(int i = 0; i < NoSpeakers; i++)
+	{
+		for(int j = 0; j < NoCandidates[i]; j++)
+		{
+			printf("Speaker:%d Character:%d\n", i, Candidates[i][j]);
+		}
+	}
+
+	//Now randomize the lists!
+
+	for(int i = 0; i < NoSpeakers; i++)
+	{
+		for(int j = 0; j < NoCandidates[i]; j++)
+		{
+			int change = rand() % NoCandidates[i];
+			int temp;
+			temp = Candidates[i][change];
+			Candidates[i][change] = Candidates[i][j];
+			Candidates[i][j] = temp;
+		}
+	}
+
+	printf("After random:\n");
+
+	for(int i = 0; i < NoSpeakers; i++)
+	{
+		for(int j = 0; j < NoCandidates[i]; j++)
+		{
+			printf("Speaker:%d Character:%d\n", i, Candidates[i][j]);
+		}
+	}
+
+
+	//Now go through the lists until we find a working setup
+
+	bool OK;
+
+	int Count[NoSpeakers];
+	for(int i = 0; i < NoSpeakers; i++) Count[i] = 0;
+
+	do
+	{
+		OK = true;
+
+		for(int i = 0; i < NoSpeakers; i++)
+		{
+			Count[i]++;
+			if(Count[i] < NoCandidates[i]) break;
+			Count[i] = 0;
+		}
+
+		for(int i = 0; i < NoSpeakers; i++)
+		{
+			for(int j = 0; j < NoSpeakers; j++)
+			{
+				if((j != i) && (Candidates[i][Count[i]] == Candidates[j][Count[j]]))
+				{
+					OK = false;
+				}
+			}
+		}
+
+		int Sum = 0;
+		for(int i = 0; i < NoSpeakers; i++)
+		{
+			Sum += Count[i];
+		}
+
+		if(Sum == 0) break;
+
+	}while(!OK);
+
+	if(!OK)
+	{
+		printf("Dialog failed!\n");
+		return;
+	}
+
+	isDoingDialogue = true;
+
+	printf("Count:\n");
+	for(int i = 0; i < NoSpeakers; i++)
+	{
+		printf("C %d:%d\n", i, Count[i]);
+	}
+
+	for(int i = 0; i < NoLines; i++)
+	{
+		printf("Speaker %d -> %d\n", DL[i].Speaker, Candidates[DL[i].Speaker][Count[DL[i].Speaker]]);
+		DL[i].Speaker = Candidates[DL[i].Speaker][Count[DL[i].Speaker]];
+		printf("L: %d Line: %d Character: %d\n", i, DL[i].Line, DL[i].Speaker); fflush(stdout);
+	}
+
+	myCurrentDialogLine = DL;
+
+}
+
+bool CharacterHandler::CharacterHasLine(int Character, int Line)
+{
+	if(Characters[Character])
+	{
+		if(Characters[Character]->Lines[Line])
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool CharacterHandler::CharacterHasLines(int Character, int NoLines, int *Lines)
+{
+	for(int i = 0; i < NoLines; i++)
+	{
+		if(!CharacterHasLine(Character, Lines[i])) return false;
+	}
+
+	return true;
 }

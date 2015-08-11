@@ -12,7 +12,7 @@
 
 #define NrOfCharacters 20
 #define NrOfLines 100
-#define NrOfVariants 10
+#define NrOfVariants 15
 
 
 class CharacterHandler
@@ -22,22 +22,49 @@ public:
 	{
 		int Variants;
 		Sound* Variant[NrOfVariants];
+		int usage[NrOfVariants];
 	}Line;
 
 	typedef struct Character_
 	{
 		Line* Lines[NrOfLines];
+		int usage;
 	}Character;
+
+	typedef struct DialogueLine_
+	{
+		int Speaker;
+		int Line;
+		int Pause;
+	}DialogLine;
+
+	typedef enum DialogueState_ {WAITING, TALKING, PAUSING} DialogueState;
 
 	SoundHandler* mySH;
 
 	Character* Characters[NrOfCharacters];
 
+	DialogLine *myCurrentDialogLine;
+
+	int Volume;
+
+	Sound* S;
+
+	bool isDoingDialogue;
+
 	CharacterHandler(SoundHandler* SH, char* path);
 
+	void SetVolume(int V);
 	void AddVariant(char* file, int Character, int Line);
 
-	void SayRandom(int aLine, int volume);
+	void SayRandom(int aLine);
+	void SayRandom(int aChar, int aLine);
+	void SayDialogue(DialogLine* DL);
+
+	bool CharacterHasLine(int Character, int Line);
+	bool CharacterHasLines(int Character, int NoLines, int *Lines);
+
+	void DoDialog(void);
 };
 
 
