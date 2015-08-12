@@ -39,6 +39,8 @@ public:
   WAV_Header WH;
   signed char *SoundData;
   
+  Sound* NextSound;
+
   Sound(char* FileName, int WantedSampleFreq);
   signed char GetSample(void);
   bool HasEnded(void);

@@ -66,6 +66,7 @@ Sound::Sound(char *FileName, int WantedSampleFreq)
   speed = 100;
   speedcounter = 0;
   loop_pos = 0;
+  NextSound = (Sound*)0;
 }
   
 signed char Sound::GetSample(void)
@@ -175,7 +176,14 @@ signed char SoundHandler::GetSample(void)
     {
       if(mySounds[i]->HasEnded())
       {
-	mySounds[i] = (Sound*)0;
+      	if(mySounds[i]->NextSound)
+      	{
+      		mySounds[i] = mySounds[i]->NextSound;
+      	}
+      	else
+      	{
+      		mySounds[i] = (Sound*)0;
+      	}
       }
       else
       {
