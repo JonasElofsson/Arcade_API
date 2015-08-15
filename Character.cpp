@@ -59,6 +59,27 @@ CharacterHandler::CharacterHandler(SoundHandler* SH, char* path)
 	}
 }
 
+void CharacterHandler::ResetStats(void)
+{
+	for(int i = 0; i < NrOfCharacters; i++)
+	{
+		if(Characters[i])
+		{
+			Characters[i]->usage = 0;
+			for(int j = 0; j < NrOfLines; j++)
+			{
+				if(Characters[i]->Lines[j])
+				{
+					for(int k = 0; k < NrOfVariants; k++)
+					{
+						Characters[i]->Lines[j]->usage[k] = 0;
+					}
+				}
+			}
+		}
+	}
+}
+
 void CharacterHandler::DoDialog(void)
 {
 	static Sound *mySound = (Sound*)0;

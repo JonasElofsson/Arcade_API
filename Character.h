@@ -65,6 +65,8 @@ public:
 	bool CharacterHasLines(int Character, int NoLines, int *Lines);
 
 	void DoDialog(void);
+
+	void ResetStats(void);
 };
 
 
