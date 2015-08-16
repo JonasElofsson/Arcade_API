@@ -42,4 +42,13 @@ public:
   ~VideoHW(void);
 };
 
+#define C_UP 0x80
+#define C_DOWN 0x40
+#define C_LEFT 0x20
+#define C_RIGHT 0x10
+#define C_B1 0x08
+#define C_B2 0x04
+#define C_B3 0x02
+#define C_B4 0x01
+
 #endif
