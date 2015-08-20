@@ -51,6 +51,7 @@ public:
   
   unsigned char *BitmapData;
   
+  Bitmap(void);
   Bitmap(char* filename, VideoHW* vHW);
   Bitmap(int SizeX, int SizeY, VideoHW* vHW);
   ~Bitmap();
@@ -62,6 +63,7 @@ public:
   
   void DrawLine(int X, int Y, int x, int y, unsigned char Color);
   void PlotPixel(unsigned int X, unsigned int Y, unsigned char Color);
+  unsigned char GetPixel(unsigned int X, unsigned int Y);
 
 };
 
