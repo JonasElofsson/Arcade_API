@@ -59,6 +59,11 @@ CharacterHandler::CharacterHandler(SoundHandler* SH, char* path)
 	}
 }
 
+void CharacterHandler::StopDialogue(void)
+{
+	StoppingDialogue = true;
+}
+
 void CharacterHandler::ResetStats(void)
 {
 	for(int i = 0; i < NrOfCharacters; i++)
@@ -95,6 +100,7 @@ void CharacterHandler::DoDialog(void)
 				SayRandom(myCurrentDialogLine->Speaker, myCurrentDialogLine->Line);
 				mySound = S;
 				DS = TALKING;
+				StoppingDialogue = false;
 			}
 		break;
 
@@ -111,7 +117,7 @@ void CharacterHandler::DoDialog(void)
 			if(DelayCounter >= myCurrentDialogLine->Pause)
 			{
 				myCurrentDialogLine++;
-				if((myCurrentDialogLine->Line == 0) && (myCurrentDialogLine->Pause == 0) && (myCurrentDialogLine->Speaker == 0))
+				if(((myCurrentDialogLine->Line == 0) && (myCurrentDialogLine->Pause == 0) && (myCurrentDialogLine->Speaker == 0)) || StoppingDialogue)
 				{
 					myCurrentDialogLine = (DialogLine*)0;
 					DS = WAITING;

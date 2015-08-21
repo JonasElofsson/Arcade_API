@@ -51,6 +51,7 @@ public:
 	Sound* S;
 
 	bool isDoingDialogue;
+	bool StoppingDialogue;
 
 	CharacterHandler(SoundHandler* SH, char* path);
 
@@ -60,6 +61,7 @@ public:
 	void SayRandom(int aLine);
 	void SayRandom(int aChar, int aLine);
 	void SayDialogue(DialogLine* DL);
+	void StopDialogue(void);
 
 	bool CharacterHasLine(int Character, int Line);
 	bool CharacterHasLines(int Character, int NoLines, int *Lines);
