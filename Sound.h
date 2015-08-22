@@ -59,6 +59,7 @@ public:
   void Play(Sound *aSound);
   void Stop(Sound *aSound);
   void Stop(void);
+  bool isPlaying(Sound *aSound);
 };
 
 #endif
