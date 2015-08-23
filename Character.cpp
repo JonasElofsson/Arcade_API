@@ -20,6 +20,8 @@ CharacterHandler::CharacterHandler(SoundHandler* SH, char* path)
 
 	srand (time(NULL));
 
+	SampleSpeed = 44100;
+
 	for(int i = 0; i < NrOfCharacters; i++)
 	{
 		Characters[i] = (Character*)0;
@@ -141,6 +143,11 @@ void CharacterHandler::SetVolume(int V)
 	Volume = V;
 }
 
+void CharacterHandler::SetSampleSpeed(float S)
+{
+	SampleSpeed = S;
+}
+
 void CharacterHandler::AddVariant(char* file, int Ch, int Li)
 {
 	printf("%s %d %d...", file, Ch, Li);
@@ -178,7 +185,7 @@ void CharacterHandler::AddVariant(char* file, int Ch, int Li)
 	printf("loaded.\n");
 }
 
-void CharacterHandler::SayRandom(int aChar, int aLine)
+Sound* CharacterHandler::SayRandom(int aChar, int aLine)
 {
 	int SelectedV = 0;
 
@@ -226,13 +233,16 @@ void CharacterHandler::SayRandom(int aChar, int aLine)
 	S->loop = false;
 	S->speed = 100;
 	S->volume = Volume;
+	S->speed = SampleSpeed;
 
 	mySH->Play(S);
 
 	printf(" Playing.\n"); fflush(stdout);
+
+	return S;
 }
 
-void CharacterHandler::SayRandom(int aLine)
+Sound* CharacterHandler::SayRandom(int aLine)
 {
 	int NrOfChars = 0;
 	int CharList[NrOfCharacters];
@@ -293,7 +303,7 @@ void CharacterHandler::SayRandom(int aLine)
 
 		printf(" Character %d.", SelectedC); fflush(stdout);
 
-		SayRandom(SelectedC, aLine);
+		return SayRandom(SelectedC, aLine);
 	}
 }
 

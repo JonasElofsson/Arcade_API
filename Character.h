@@ -53,13 +53,16 @@ public:
 	bool isDoingDialogue;
 	bool StoppingDialogue;
 
+	float SampleSpeed;
+
 	CharacterHandler(SoundHandler* SH, char* path);
 
 	void SetVolume(int V);
+	void SetSampleSpeed(float S);
 	void AddVariant(char* file, int Character, int Line);
 
-	void SayRandom(int aLine);
-	void SayRandom(int aChar, int aLine);
+	Sound* SayRandom(int aLine);
+	Sound* SayRandom(int aChar, int aLine);
 	void SayDialogue(DialogLine* DL);
 	void StopDialogue(void);
 
