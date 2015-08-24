@@ -10,6 +10,12 @@
 
 const unsigned int BitmapHWAdress[3] = {0x60000,0x40000,0x20000};
 
+typedef struct Pos_
+{
+	int X;
+	int Y;
+}Pos;
+
 class VideoHW
 {
 public:
