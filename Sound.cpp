@@ -66,8 +66,9 @@ Sound::Sound(char *FileName, int WantedSampleFreq)
   speed = 100;
   speedcounter = 0;
   loop_pos = 0;
+  NextSound = (Sound*)0;
 }
-  
+
 signed char Sound::GetSample(void)
 {
   int RetVal;
@@ -155,6 +156,18 @@ void SoundHandler::Stop(Sound *aSound)
   }
 }  
 
+bool SoundHandler::isPlaying(Sound *aSound)
+{
+	for(int i = 0; i < NrOfSounds; i++)
+	  {
+	    if(mySounds[i] == aSound)
+	    {
+	      return true;
+	    }
+	  }
+	return false;
+}
+
 void SoundHandler::Stop(void)
 {
   for(int i = 0; i < NrOfSounds; i++)
@@ -175,7 +188,14 @@ signed char SoundHandler::GetSample(void)
     {
       if(mySounds[i]->HasEnded())
       {
-	mySounds[i] = (Sound*)0;
+      	if(mySounds[i]->NextSound)
+      	{
+      		mySounds[i] = mySounds[i]->NextSound;
+      	}
+      	else
+      	{
+      		mySounds[i] = (Sound*)0;
+      	}
       }
       else
       {

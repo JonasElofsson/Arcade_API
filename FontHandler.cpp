@@ -46,20 +46,25 @@ Font::Font(char* filename, VideoHW* vHW, int SizeX, int SizeY, char *UsedCharact
     
     printf("Reading %d font characters..", NrOfCharacters);
     
+    int remainder = 4 - (Size_X % 4);
+    if(remainder == 4) remainder = 0;
+
+    printf("Rem:%d\n", remainder);
     //The damn BMP is upside-down!
     
     for(FontCounter = 0; FontCounter < NrOfCharacters; FontCounter++)
     {
       unsigned char CurrentCharacter = UsedCharacters[FontCounter];
-      printf("%c", CurrentCharacter);
+      printf("\n%c:\n", CurrentCharacter);
       FD[CurrentCharacter] = (unsigned char*)malloc(Size_X * Size_Y);
-     
       for(int row = 0; row < Size_Y; row++)
       {
-				int FilePos = BMP_H.FileOffsetToPixelArray + ((NrOfCharacters - FontCounter - 1) * Size_X * Size_Y) + ((Size_Y - row - 1) * Size_X);
+				int FilePos = BMP_H.FileOffsetToPixelArray + ((NrOfCharacters - FontCounter - 1) * (Size_X + remainder) * Size_Y) + ((Size_Y - row - 1) * (Size_X + remainder));
 				fseek(file, FilePos, SEEK_SET);
 				fread(((void*)&(FD[CurrentCharacter][row * Size_X])), Size_X, 1, file);
+				if(FD[CurrentCharacter][row * Size_X]) printf("*"); else printf(" ");
       }
+
     }
     printf("\n");
     fclose(file);

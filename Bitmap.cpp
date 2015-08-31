@@ -4,6 +4,11 @@
 #include <cstring>
 #include "VideoHW.h"
 
+Bitmap::Bitmap(void)
+{
+
+}
+
 Bitmap::Bitmap(int SizeX, int SizeY, VideoHW* vHW)
 {
 	Width = SizeX;
@@ -209,6 +214,16 @@ void Bitmap::PlotPixel(unsigned int X, unsigned int Y, unsigned char Color)
 	{
 		BitmapData[X + (Y * Width)] = Color;
 	}
+}
+
+unsigned char Bitmap::GetPixel(unsigned int X, unsigned int Y)
+{
+	if((X < Width) && (Y < Height))
+	{
+			return BitmapData[X + (Y * Width)];
+	}
+	else
+		return 0;
 }
 
 Bitmap::~Bitmap()
