@@ -6,6 +6,7 @@
  */
 
 #include "Helper.h"
+#include <math.h>
 
 int Helper::SpriteIsFree[Nr_Of_Sprites];
 ShapeInfo Helper::Shapes[Nr_Of_Shapes];
@@ -81,6 +82,7 @@ int Helper::UploadShapeIfNeeded(SpriteShape* SS, int ShapeNr)
 
 void Helper::PutShape(int HWShapeNr)
 {
+	//printf("PS %d", HWShapeNr);
 	if(Shapes[HWShapeNr].isUsed > 0) Shapes[HWShapeNr].isUsed--;
 	else Shapes[HWShapeNr].isUsed = 0;
 }
@@ -107,13 +109,20 @@ void Helper::Info(void)
 	printf(" (%d)\n", j);
 
 	j = 0;
-	for(int i = 0; i < Nr_Of_Sprites; i++)
+	for(int i = 0; i < Nr_Of_Shapes; i++)
 	{
 		if(Shapes[i].isUsed != 0)
 		{
 			j++;
+			printf("ShapeRAM:%03d Shape:%04d (%d)\n", i, Shapes[i].ShapeNr, Shapes[i].isUsed);
 		}
 	}
 
 	printf("Used shapes:%d\n", j);
 }
+
+double Helper::GetAngle(float X1, float Y1, float X2, float Y2)
+{
+	return atan2(Y1 - Y2, X1 - X2);
+}
+

@@ -44,7 +44,7 @@ public:
   unsigned int Color[256];  
   
   int NrOfShapes;
-  unsigned char *SD[1024];
+  unsigned char *SD[8192];
   
   SpriteShape(char* filename, VideoHW* vHW);
   ~SpriteShape();

@@ -25,9 +25,10 @@ SpriteShape::SpriteShape(char* fileName, VideoHW* vHW)
     printf("Width    :    %d\n", BMP_H.ImageWidth);
     printf("Height   :    %d\n", BMP_H.ImageHeight);
     printf("No of colors: %d\n", BMP_H.ColorsInColorTable);
-    printf("Bits p px:    %d\n", BMP_H.Planes_BitsPerPixel & 0x0000FFFF);
-    printf("Planes   :    %d\n", BMP_H.Planes_BitsPerPixel >> 16);
-    
+    printf("Planes   :    %d\n", BMP_H.Planes_BitsPerPixel & 0x0000FFFF);
+    printf("Bits p px:    %d\n", BMP_H.Planes_BitsPerPixel >> 16);
+    printf("HeaderSz :    %d\n", BMP_H.DIBHeaderSize);
+    fflush(stdout);
     //Now read the color table 
     fseek(file, BMP_H.DIBHeaderSize + 14, SEEK_SET);
     
@@ -35,7 +36,7 @@ SpriteShape::SpriteShape(char* fileName, VideoHW* vHW)
     
     NrOfShapes = BMP_H.ImageHeight / 32;
     
-    printf("Reading %d shapes ", NrOfShapes);
+    printf("Reading %d shapes ", NrOfShapes);fflush(stdout);
     
     fseek(file, BMP_H.FileOffsetToPixelArray, SEEK_SET);
     
@@ -46,6 +47,7 @@ SpriteShape::SpriteShape(char* fileName, VideoHW* vHW)
       unsigned char uc;
       SD[SpriteCounter] = (unsigned char*)malloc(1024);
       fread((void*)SD[SpriteCounter], 1, 1024, file);
+
       //...so now we have to FLIP them!
       
       for(int r = 0; r < 16; r++)

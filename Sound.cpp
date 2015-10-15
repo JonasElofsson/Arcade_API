@@ -1,6 +1,7 @@
 #include "Sound.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
 
 Sound::Sound(char *FileName, int WantedSampleFreq)
 {
@@ -60,6 +61,7 @@ Sound::Sound(char *FileName, int WantedSampleFreq)
   fclose(file);
   
   length = ResultBytes;
+  end = length;
   current_pos = 0;
   loop = false;
   volume = 100;
@@ -67,12 +69,15 @@ Sound::Sound(char *FileName, int WantedSampleFreq)
   speedcounter = 0;
   loop_pos = 0;
   NextSound = (Sound*)0;
+
+  Beats = 1;
+  SubBeats = 1;
 }
 
 signed char Sound::GetSample(void)
 {
   int RetVal;
-  if(current_pos >= length)
+  if(current_pos >= end)
   {
     if(loop == false) return 0;
     current_pos = loop_pos;
@@ -109,6 +114,21 @@ bool Sound::HasEnded(void)
     return true;
   }
   return false;
+}
+
+float Sound::Beat(void)
+{
+  return (((float)current_pos) / ((float)length)) * ((float)Beats);
+}
+
+float Sound::SubBeat(void)
+{
+  return (fmod(Beat(), 1)) * ((float)SubBeats);
+}
+
+unsigned int Sound::BeatPos(float Beat)
+{
+  (unsigned int)(((float)length) * (Beat / ((float)(Beats))));
 }
 
 Sound::~Sound()
@@ -199,7 +219,7 @@ signed char SoundHandler::GetSample(void)
       }
       else
       {
-	Sample += mySounds[i]->GetSample();
+        Sample += mySounds[i]->GetSample();
       }
     }
   }
