@@ -3,6 +3,11 @@
 #include <stdlib.h>
 #include <math.h>
 
+Sound::Sound(void)
+{
+
+}
+
 Sound::Sound(char *FileName, int WantedSampleFreq)
 {
   FILE *file;
