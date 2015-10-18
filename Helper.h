@@ -41,6 +41,7 @@ public:
 	static void Info(void);
 
 	static double GetAngle(float X1, float Y1, float X2, float Y2);
+	static double GetDistance(float X1, float Y1, float X2, float Y2);
 
 };
 

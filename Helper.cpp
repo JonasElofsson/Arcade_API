@@ -126,3 +126,7 @@ double Helper::GetAngle(float X1, float Y1, float X2, float Y2)
 	return atan2(Y1 - Y2, X1 - X2);
 }
 
+double Helper::GetDistance(float X1, float Y1, float X2, float Y2)
+{
+	return sqrt(((X1 - X2) * (X1 - X2)) + ((Y1 - Y2) * (Y1 - Y2)));
+}
