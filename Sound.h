@@ -32,18 +32,27 @@ public:
   unsigned int current_pos;
   
   unsigned int length;
+  unsigned int end;
   
   int volume;
   float speed;
+
+  int Beats;
+  int SubBeats;
   
   WAV_Header WH;
   signed char *SoundData;
   
   Sound* NextSound;
 
+  Sound(void);
   Sound(char* FileName, int WantedSampleFreq);
   signed char GetSample(void);
   bool HasEnded(void);
+  
+  float Beat(void);
+  float SubBeat(void);
+  unsigned int BeatPos(float Beat);
   
   ~Sound();
 };

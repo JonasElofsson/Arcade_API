@@ -46,7 +46,13 @@ CharacterHandler::CharacterHandler(SoundHandler* SH, char* path)
 
 	    	sprintf(Filename, "%s/%s", path, dir->d_name);
 
+	    	fflush(stdout);
+
 	    	AddVariant(Filename, Character, Line);
+
+	    	printf("Returned.\n");
+
+	    	fflush(stdout);
 	    }
 	  }
 
