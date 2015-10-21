@@ -20,6 +20,12 @@ typedef struct Sh
 	int ShapeNr;
 }ShapeInfo;
 
+typedef struct fPos_
+{
+	float x;
+	float y;
+}fPos;
+
 
 class Helper
 {
