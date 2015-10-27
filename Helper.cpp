@@ -123,6 +123,7 @@ void Helper::Info(void)
 
 double Helper::GetAngle(float X1, float Y1, float X2, float Y2)
 {
+	if((X1 == X2) && (Y1 == Y2)) return 0;
 	return atan2(Y1 - Y2, X1 - X2);
 }
 
