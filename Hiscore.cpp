@@ -76,7 +76,9 @@ void HighScoreKeeper::Insert(char* Name, int points)
 	for(int i = 98; i >= 0; i--)
 	{
 		myData.Scores[i + 1] = myData.Scores[i];
-		strcpy(myData.Names[i + 1], myData.Names[i]);
+		myData.Names[i + 1][0] = myData.Names[i][0];
+		myData.Names[i + 1][1] = myData.Names[i][1];
+		myData.Names[i + 1][2] = myData.Names[i][2];
 
 		if(myData.Scores[i] >= points)
 		{
