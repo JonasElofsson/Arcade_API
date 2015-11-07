@@ -115,7 +115,7 @@ void GfxHandler::NormalizeColors(unsigned char* Pixels, int NrOfPixels, unsigned
   	}
   }
 
-  printf("Colors used:%d\n", NrOfColors);
+  //printf("Colors used:%d\n", NrOfColors);
 }
 
 void GfxHandler::UploadColor(void)

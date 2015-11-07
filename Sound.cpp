@@ -133,7 +133,7 @@ float Sound::SubBeat(void)
 
 unsigned int Sound::BeatPos(float Beat)
 {
-  (unsigned int)(((float)length) * (Beat / ((float)(Beats))));
+	return (unsigned int)(((float)length) * (Beat / ((float)(Beats))));
 }
 
 Sound::~Sound()
