@@ -39,16 +39,33 @@ VideoHW::VideoHW(void)
 
   SH = (SoundHandler*)0;
 
+  for(int i = 0; i < 16*27; i++)
+	{
+		SpriteDataBuffer[i] = 0;
+	}
+
   for(int i = 0; i < 27; i++)
   {
   	setSpriteWindow(i, 0, 0, 320, 240);
   	setSprite(i, 0, 0, 0, 0, 0);
   }
+
+  BufferSpriteData = false;
+
+
 }
 
 VideoHW::~VideoHW(void)
 {
   //close(SPIDescriptor);
+}
+
+void VideoHW::WriteToSpriteBuffer(unsigned char *Data, int Address, int NrOfBytes)
+{
+	for(int i = 0; i < NrOfBytes; i++)
+	{
+		SpriteDataBuffer[Address + i] = Data[i];
+	}
 }
 
 unsigned char VideoHW::write_data(int Adr, unsigned char* Data, int length, int wrap)
@@ -139,7 +156,13 @@ void VideoHW::setSprite(int SpriteNr, int X, int Y, int Shape, int Visible, int 
   SPI_DATA[2] = X;
   SPI_DATA[4] = Layer;
   
-  write_data(0x81000 + (16 * SpriteNr), SPI_DATA, 5, 0);
+  if(!BufferSpriteData)
+  {
+  	write_data(0x81000 + (16 * SpriteNr), SPI_DATA, 5, 0);
+  }
+
+  WriteToSpriteBuffer(SPI_DATA, 16 * SpriteNr, 5);
+
 }
 
 void VideoHW::setSpriteWindow(int SpriteNr, unsigned int X, unsigned int Y, unsigned int x, unsigned int y)
@@ -153,7 +176,13 @@ void VideoHW::setSpriteWindow(int SpriteNr, unsigned int X, unsigned int Y, unsi
   SPI_DATA[4] = x >> 8;
   SPI_DATA[5] = y;
 
-  write_data(0x81008 + (16 * SpriteNr), SPI_DATA, 6, 0);
+  if(!BufferSpriteData)
+  {
+  	write_data(0x81008 + (16 * SpriteNr), SPI_DATA, 6, 0);
+  }
+
+  WriteToSpriteBuffer(SPI_DATA, 8 + (16 * SpriteNr), 6);
+
 }
 
 void VideoHW::setBitmapXYOffset(int Bitmap, int x, int y)
@@ -193,6 +222,11 @@ void VideoHW::SetBitmapWindow(int bitmap, unsigned int X, unsigned int Y, unsign
 
 void VideoHW::WaitForVSync(void)
 {
+	if(BufferSpriteData)
+	{
+		write_data(0x81000, SpriteDataBuffer, 16 * 27, 0);
+	}
+
   int current = digitalRead(25);
   while(digitalRead(25) == current);
 }

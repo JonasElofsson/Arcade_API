@@ -83,7 +83,9 @@ void HighScoreKeeper::Insert(char* Name, int points)
 		if(myData.Scores[i] >= points)
 		{
 			myData.Scores[i + 1] = points;
-			strcpy(myData.Names[i + 1], Name);
+			myData.Names[i + 1][0] = Name[0];
+			myData.Names[i + 1][1] = Name[1];
+			myData.Names[i + 1][2] = Name[2];
 			Save();
 			return;
 		}
@@ -92,7 +94,10 @@ void HighScoreKeeper::Insert(char* Name, int points)
 	//Top position! Yay!
 
 	myData.Scores[0] = points;
-	strcpy(myData.Names[0], Name);
+	myData.Names[0][0] = Name[0];
+	myData.Names[0][1] = Name[1];
+	myData.Names[0][2] = Name[2];
+
 	Save();
 
 }

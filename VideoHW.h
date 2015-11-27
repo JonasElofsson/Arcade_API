@@ -28,6 +28,10 @@ public:
   
   SoundHandler *SH;
 
+  bool BufferSpriteData;
+
+  unsigned char SpriteDataBuffer[16 * 27];
+
   unsigned char write_data(int Adr, unsigned char* Data, int length, int wrap);
   unsigned char w_data(int Adr, unsigned char* Data, int length, int wrap);
   void setSprite(int SpriteNr, int X, int Y, int Shape, int Visible, int Layer);
@@ -44,6 +48,9 @@ public:
   void WaitForVSync(void);
   unsigned char ReadPlayer(int player);
   unsigned char ReadButtons(void);
+
+  void WriteToSpriteBuffer(unsigned char *Data, int Address, int NrOfBytes);
+
   VideoHW(void);
   ~VideoHW(void);
 };
