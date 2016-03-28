@@ -120,7 +120,12 @@ void GfxHandler::NormalizeColors(unsigned char* Pixels, int NrOfPixels, unsigned
 
 void GfxHandler::UploadColor(void)
 {
+#ifdef JEATII
+  HW->write_data(0x80000, (unsigned char*)Color, 1024, 0);
+#else
   HW->write_data(0x82000, (unsigned char*)Color, 1024, 0);
+#endif
+
 }
 
 void GfxHandler::UploadDimmedColor(unsigned char Value)
@@ -130,7 +135,11 @@ void GfxHandler::UploadDimmedColor(unsigned char Value)
 	{
 		DC[i] = (unsigned char)((((unsigned int)(((unsigned char*)Color)[i])) * (unsigned int)Value) / 256);
 	}
+#ifdef JEATII
+	HW->write_data(0x80000, DC, 1024, 0);
+#else
 	HW->write_data(0x82000, DC, 1024, 0);
+#endif
 }
 
 unsigned char GfxHandler::AddColor(unsigned char R, unsigned char G, unsigned char B)

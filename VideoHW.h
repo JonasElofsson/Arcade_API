@@ -1,6 +1,8 @@
 #ifndef VIDEOHW
 #define VIDEOHW
 
+#define JEATII
+
 #include <stdio.h>
 #include <fcntl.h>
 #include <sys/ioctl.h>
@@ -8,7 +10,11 @@
 #include <stdint.h>
 #include "Sound.h"
 
+#ifdef JEATII
 const unsigned int BitmapHWAdress[3] = {0x60000,0x40000,0x20000};
+#else
+const unsigned int BitmapHWAdress[3] = {0x60000,0x40000,0x20000};
+#endif
 
 typedef struct Pos_
 {
@@ -30,7 +36,11 @@ public:
 
   bool BufferSpriteData;
 
+#ifdef JEATII
+  unsigned char SpriteDataBuffer[8 * 256];
+#else
   unsigned char SpriteDataBuffer[16 * 27];
+#endif
 
   unsigned char write_data(int Adr, unsigned char* Data, int length, int wrap);
   unsigned char w_data(int Adr, unsigned char* Data, int length, int wrap);
