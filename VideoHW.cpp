@@ -39,12 +39,20 @@ VideoHW::VideoHW(void)
 
   SH = (SoundHandler*)0;
 
+#ifdef JEATII
+  for(int i = 0; i < 8*256; i++)
+#else
   for(int i = 0; i < 16*27; i++)
-	{
+#endif
+  {
 		SpriteDataBuffer[i] = 0;
 	}
 
+ #ifdef JEATII
+  for(int i = 0; i < 256; i++)
+ #else   
   for(int i = 0; i < 27; i++)
+#endif
   {
   	setSpriteWindow(i, 0, 0, 320, 240);
   	setSprite(i, 0, 0, 0, 0, 0);
@@ -87,15 +95,15 @@ unsigned char VideoHW::write_data(int Adr, unsigned char* Data, int length, int 
       int LocalCount = 0;
       while((BytesSent < length) && (LocalCount < MaximumBytesPerBlock))
       {
-	SplitBuf[LocalCount] = Data[BytesSent];
-	LocalCount++;
-	BytesSent++;
+        SplitBuf[LocalCount] = Data[BytesSent];
+        LocalCount++;
+        BytesSent++;
       }
       
       if(LocalCount > 0)
       {
-	byte_to_return = w_data(CurrentAdr, SplitBuf, LocalCount, wrap);
-	CurrentAdr += (512 * WrapsPerBlock);
+        byte_to_return = w_data(CurrentAdr, SplitBuf, LocalCount, wrap);
+        CurrentAdr += (512 * WrapsPerBlock);
       }
     }
   }
@@ -126,7 +134,7 @@ unsigned char VideoHW::w_data(int Adr, unsigned char* Data, int length, int wrap
     spi.rx_buf = (unsigned long)spiBufRx;
     spi.len = 5 + length;
     spi.delay_usecs = 0;
-    spi.speed_hz = 20000000;
+    spi.speed_hz = 8000000;
     spi.bits_per_word = 8;
     
     retVal = ioctl (SPIDescriptor, SPI_IOC_MESSAGE(1), &spi);
@@ -148,6 +156,24 @@ unsigned char VideoHW::w_data(int Adr, unsigned char* Data, int length, int wrap
 
 void VideoHW::setSprite(int SpriteNr, int X, int Y, int Shape, int Visible, int Layer)
 {
+#ifdef JEATII
+  int Oset = SpriteNr * 8;
+  
+  SpriteDataBuffer[Oset + 0] = X >> 1;
+  SpriteDataBuffer[Oset + 1] = (X << 7) | ((Y >> 2) & 0x7F);
+  SpriteDataBuffer[Oset + 2] &= 0x1F;
+  SpriteDataBuffer[Oset + 2] |= (Y << 6) | ((Visible & 0x01) << 5);
+  
+  SpriteDataBuffer[Oset + 6] &= 0xF8;
+  SpriteDataBuffer[Oset + 6] |= (Shape & 0x1C0) >> 6;
+
+  SpriteDataBuffer[Oset + 7] = (Shape << 2) | (Layer & 0x03);
+  
+  if(!BufferSpriteData)
+  {
+  	write_data(0x81000 + Oset, &SpriteDataBuffer[Oset], 8, 0);
+  }
+#else
   unsigned char SPI_DATA[5];
 
   SPI_DATA[3] = Shape;
@@ -162,11 +188,38 @@ void VideoHW::setSprite(int SpriteNr, int X, int Y, int Shape, int Visible, int 
   }
 
   WriteToSpriteBuffer(SPI_DATA, 16 * SpriteNr, 5);
-
+#endif
 }
+
 
 void VideoHW::setSpriteWindow(int SpriteNr, unsigned int X, unsigned int Y, unsigned int x, unsigned int y)
 {
+#ifdef JEATII
+
+  X &= 0x1FF;
+  Y &= 0xFF;
+  x &= 0x1FF;
+  y &= 0xFF;
+
+  int Oset = SpriteNr * 8;
+
+  SpriteDataBuffer[Oset + 2] &= 0xE0;
+  SpriteDataBuffer[Oset + 2] |= X >> 4;
+  
+  SpriteDataBuffer[Oset + 3] = (X << 4) | (Y >> 4);
+  
+  SpriteDataBuffer[Oset + 4] = (Y << 4) | (x >> 5);
+  
+  SpriteDataBuffer[Oset + 5] = x << 3 | y >> 5;
+  
+  SpriteDataBuffer[Oset + 6] &= 0x07;
+  SpriteDataBuffer[Oset + 6] |= (y << 3);
+  
+  if(!BufferSpriteData)
+  {
+  	write_data(0x81000 + Oset, &SpriteDataBuffer[Oset], 8, 0);
+  }
+#else
   unsigned char SPI_DATA[6];
 
   SPI_DATA[0] = X;
@@ -182,34 +235,62 @@ void VideoHW::setSpriteWindow(int SpriteNr, unsigned int X, unsigned int Y, unsi
   }
 
   WriteToSpriteBuffer(SPI_DATA, 8 + (16 * SpriteNr), 6);
-
+#endif
 }
 
 void VideoHW::setBitmapXYOffset(int Bitmap, int x, int y)
 {
   unsigned char SPI_DATA[3];
   
+#ifdef JEATII
+  SPI_DATA[0] = x >> 8;
+  SPI_DATA[1] = x;
+  SPI_DATA[2] = y;
+  
+  write_data(0x82000 + (Bitmap * 3), SPI_DATA, 3, 0);
+
+#else
   SPI_DATA[0] = x;
   SPI_DATA[1] = x >> 8;
   SPI_DATA[2] = y;
   
   write_data(0x80000 + (Bitmap * 3), SPI_DATA, 3, 0);
+#endif
 }
 
 void VideoHW::setBGColor(unsigned char c)
 {
-  write_data(0x8000A, &c, 1, 0);
+#ifdef JEATII
+  write_data(0x8201B, &c, 1, 0);
+#else
+  write_data(0x8000A, &c, 1, 0);  
+#endif
 }
 
 void VideoHW::BitmapEnable(unsigned char Bitmap)
 {
+#ifdef JEATII
+  write_data(0x8201C, &Bitmap, 1, 0);
+#else
   write_data(0x80009, &Bitmap, 1, 0);
+#endif
 }
 
 void VideoHW::SetBitmapWindow(int bitmap, unsigned int X, unsigned int Y, unsigned int x, unsigned int y)
 {
 	unsigned char SPI_DATA[6];
+  
+#ifdef JEATII
+	SPI_DATA[0] = X >> 8;
+	SPI_DATA[1] = X;
+	SPI_DATA[2] = Y;
+	SPI_DATA[3] = x >> 8;
+	SPI_DATA[4] = x;
+	SPI_DATA[5] = y;
 
+	write_data(0x82009 + (bitmap * 0x06), SPI_DATA, 6, 0);
+
+#else
 	SPI_DATA[0] = X;
 	SPI_DATA[1] = X >> 8;
 	SPI_DATA[2] = Y;
@@ -218,17 +299,26 @@ void VideoHW::SetBitmapWindow(int bitmap, unsigned int X, unsigned int Y, unsign
 	SPI_DATA[5] = y;
 
 	write_data(0x80010 + (bitmap * 0x08), SPI_DATA, 6, 0);
+#endif
 }
 
 void VideoHW::WaitForVSync(void)
 {
+#ifndef JEATII
 	if(BufferSpriteData)
 	{
 		write_data(0x81000, SpriteDataBuffer, 16 * 27, 0);
 	}
-
+#endif
   int current = digitalRead(25);
   while(digitalRead(25) == current);
+  
+#ifdef JEATII
+  if(BufferSpriteData)
+  {
+    write_data(0x81000, SpriteDataBuffer, 8 * 256, 0);
+  }
+#endif
 }
 
 void VideoHW::SetSoundHandler(SoundHandler *Sh)

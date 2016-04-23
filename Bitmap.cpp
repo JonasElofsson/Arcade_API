@@ -143,7 +143,11 @@ void Bitmap::FillHWBitmap(int HWBitmap, int Dest_X, int Dest_Y, int Width, int H
 
 void Bitmap::UploadColor(void)
 {
+#ifdef JEATII
+  HW->write_data(0x80000, (unsigned char*)Color, 1024, 0);
+#else
   HW->write_data(0x82000, (unsigned char*)Color, 1024, 0);
+#endif
 }
 
 void Bitmap::DrawLine(int X, int Y, int x, int y, unsigned char Color)

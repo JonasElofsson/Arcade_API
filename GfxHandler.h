@@ -3,10 +3,11 @@
 
 #include <stdio.h>
 
+#include "VideoHW.h"
 #include "Bitmap.h"
 #include "Sprite.h"
 #include "FontHandler.h"
-#include "VideoHW.h"
+
 
 class GfxHandler
 {
