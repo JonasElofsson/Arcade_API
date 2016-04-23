@@ -52,6 +52,7 @@ public:
   void WriteToSpriteBuffer(unsigned char *Data, int Address, int NrOfBytes);
 
   VideoHW(void);
+  VideoHW(int argc, char** argv);
   ~VideoHW(void);
 };
 
