@@ -8,10 +8,21 @@
 #ifndef HELPER_H_
 #define HELPER_H_
 
+#include "VideoHW.h"
 #include "Sprite.h"
+
+
+#ifdef JEATII
+
+#define Nr_Of_Sprites 256
+#define Nr_Of_Shapes 512
+
+#else
 
 #define Nr_Of_Sprites 27
 #define Nr_Of_Shapes 255
+
+#endif
 
 typedef struct Sh
 {
@@ -31,9 +42,12 @@ class Helper
 {
 public:
 
+	static unsigned int FirstShape;
+	static unsigned int LastShape;
+	static unsigned int ShapeCounter;
 
-	static int SpriteIsFree[Nr_Of_Sprites];
-	static ShapeInfo Shapes[Nr_Of_Shapes];
+	static char* SpriteIsFree;//[Nr_Of_Sprites];
+	static ShapeInfo* Shapes;//[Nr_Of_Shapes];
 
 	static void Init(void);
 

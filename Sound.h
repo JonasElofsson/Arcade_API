@@ -60,9 +60,10 @@ public:
 class SoundHandler
 {
 public:
-  Sound *mySounds[100];
-  int NrOfSounds;
+	int NrOfSounds;
+  Sound** mySounds;//[100];
   
+
   SoundHandler();
   signed char GetSample(void);
   void Play(Sound *aSound);

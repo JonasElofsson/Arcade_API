@@ -7,12 +7,26 @@
 
 #include "Helper.h"
 #include <math.h>
+#include <stdlib.h>
 
-int Helper::SpriteIsFree[Nr_Of_Sprites];
-ShapeInfo Helper::Shapes[Nr_Of_Shapes];
+char* Helper::SpriteIsFree;//[Nr_Of_Sprites];
+ShapeInfo* Helper::Shapes;//[Nr_Of_Shapes];
+
+unsigned int Helper::FirstShape;
+unsigned int Helper::LastShape;
+unsigned int Helper::ShapeCounter;
 
 void Helper::Init(void)
 {
+
+	FirstShape = 0;
+	LastShape = 127;
+
+	ShapeCounter = FirstShape;
+
+	SpriteIsFree = (char*)malloc(Nr_Of_Sprites);
+	Shapes = (ShapeInfo*)malloc(sizeof(ShapeInfo) * Nr_Of_Shapes);
+
 	for(int i = 0; i < Nr_Of_Sprites; i++)
 	{
 		SpriteIsFree[i] = 1;
@@ -49,26 +63,29 @@ void Helper::PutSprite(int SpriteNr)
 
 int Helper::GetShape(SpriteShape* SS, int ShapeNr)
 {
-	int FreeShape = -1;
-
-	for(int i = 0; i < Nr_Of_Shapes; i++)
+	for(int i = FirstShape; i < LastShape; i++)
 	{
-		if((Shapes[i].isUsed) && (Shapes[i].SS == SS) && (Shapes[i].ShapeNr == ShapeNr))
+		if((Shapes[i].SS == SS) && (Shapes[i].ShapeNr == ShapeNr))
 		{
 			Shapes[i].isUsed++;
 			return i; //Already had this in RAM!
 		}
-
-		if((Shapes[i].isUsed == 0) && (FreeShape == -1)) FreeShape = i; //This one is free
 	}
 
-	if(FreeShape == -1)	return 0; //Not good
+	for(int i = FirstShape; i < LastShape; i++)
+	{
+		ShapeCounter++;
 
-	Shapes[FreeShape].SS = SS;
-	Shapes[FreeShape].ShapeNr = ShapeNr;
-	Shapes[FreeShape].isUsed = 1;
+		if(ShapeCounter > LastShape) ShapeCounter = FirstShape;
 
-	return FreeShape;
+		if(Shapes[ShapeCounter].isUsed == 0) break; //This one is free
+	}
+
+	Shapes[ShapeCounter].SS = SS;
+	Shapes[ShapeCounter].ShapeNr = ShapeNr;
+	Shapes[ShapeCounter].isUsed = 1;
+
+	return ShapeCounter;
 }
 
 int Helper::UploadShapeIfNeeded(SpriteShape* SS, int ShapeNr)

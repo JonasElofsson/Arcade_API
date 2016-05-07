@@ -27,19 +27,19 @@ class VideoHW
 public:
   
   int SPIDescriptor;
-  unsigned char spiBufTx [130000];
-  unsigned char spiBufRx [130000];
+  unsigned char* spiBufTx;// [130000];
+  unsigned char* spiBufRx;// [130000];
   
-  unsigned char SplitBuf[4096];
+  unsigned char* SplitBuf; //[4096];
   
   SoundHandler *SH;
 
   bool BufferSpriteData;
 
 #ifdef JEATII
-  unsigned char SpriteDataBuffer[8 * 256];
+  unsigned char* SpriteDataBuffer;//[8 * 256];
 #else
-  unsigned char SpriteDataBuffer[16 * 27];
+  unsigned char* SpriteDataBuffer;//[16 * 27];
 #endif
 
   unsigned char write_data(int Adr, unsigned char* Data, int length, int wrap);
