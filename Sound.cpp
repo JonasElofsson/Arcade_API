@@ -144,7 +144,10 @@ Sound::~Sound()
 
 SoundHandler::SoundHandler()
 {
-  NrOfSounds = 0;
+	mySounds = (Sound**)malloc(sizeof(Sound*) * 100);
+
+	NrOfSounds = 0;
+
   for(int i = 0; i < 100; i++)
   {
     mySounds[i] = (Sound*)0;
@@ -205,6 +208,8 @@ signed char SoundHandler::GetSample(void)
 {
   int Sample = 0;
   
+  if(NrOfSounds < 0) NrOfSounds = 0;
+
   if(NrOfSounds && (mySounds[NrOfSounds - 1] == (Sound*)0)) NrOfSounds--;
   
   for(int i = 0; i <= NrOfSounds; i++)

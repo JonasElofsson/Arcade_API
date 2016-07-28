@@ -1,5 +1,6 @@
 
 #include "VideoHW.h"
+#include <stdlib.h>
 #include <errno.h>
 #include <cstring>
 #include <wiringPi.h>
@@ -8,6 +9,16 @@ VideoHW::VideoHW(void)
 {
   uint32_t mode = 0;
   
+  spiBufTx = (unsigned char*)malloc(130000);
+  spiBufRx = (unsigned char*)malloc(130000);
+  SplitBuf = (unsigned char*)malloc(4096);
+
+#ifdef JEATII
+  SpriteDataBuffer = (unsigned char*)malloc(8 * 256);
+#else
+  SpriteDataBuffer = (unsigned char*)malloc(16 * 27);
+#endif
+
   SPIDescriptor = open("/dev/spidev0.0", O_RDWR);
   
   int ret = ioctl(SPIDescriptor, SPI_IOC_WR_MODE, &mode);
@@ -134,7 +145,7 @@ unsigned char VideoHW::w_data(int Adr, unsigned char* Data, int length, int wrap
     spi.rx_buf = (unsigned long)spiBufRx;
     spi.len = 5 + length;
     spi.delay_usecs = 0;
-    spi.speed_hz = 8000000;
+    spi.speed_hz = 20000000;
     spi.bits_per_word = 8;
     
     retVal = ioctl (SPIDescriptor, SPI_IOC_MESSAGE(1), &spi);
@@ -340,6 +351,13 @@ void VideoHW::UpdateSound(void)
 
 void VideoHW::WriteSoundData(int bytes)
 {
+
+	if(bytes > 2048)
+	{
+		printf("Sound overflow...? Bytes = %d\n", bytes); fflush(stdout);
+		bytes = 2048;
+		printf("Sound overflow...?\n"); fflush(stdout);
+	}
 
 	if(!SH) return;
 
