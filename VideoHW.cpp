@@ -383,7 +383,9 @@ unsigned char VideoHW::ReadPlayer(int player)
 		if(!digitalRead(26)) rValue |= 0x08;
 		if(!digitalRead(19)) rValue |= 0x04;
 		if(!digitalRead(12)) rValue |= 0x02;
-		if(!digitalRead(5)) rValue |= 0x01;
+	 	if(!digitalRead(5)) rValue |= 0x01;
+
+	 	//printf("P1:%02X\n", rValue);
 	}
 
 	if(player == 2)
@@ -396,6 +398,8 @@ unsigned char VideoHW::ReadPlayer(int player)
 		if(!digitalRead(16)) rValue |= 0x04;
 		if(!digitalRead(13)) rValue |= 0x02;
 		if(!digitalRead(6)) rValue |= 0x01;
+
+		//printf("P1:%02X\n", rValue);
 	}
 
 	return rValue;
@@ -409,6 +413,8 @@ unsigned char VideoHW::ReadButtons(void)
 	if(!digitalRead(4)) rValue |= 0x40;
 	if(!digitalRead(3)) rValue |= 0x20;
 	if(!digitalRead(2)) rValue |= 0x10;
+
+ 	//printf("C:%02X\n", rValue);
 
 	return rValue;
 }

@@ -49,7 +49,7 @@ public:
 	static char* SpriteIsFree;//[Nr_Of_Sprites];
 	static ShapeInfo* Shapes;//[Nr_Of_Shapes];
 
-	static void Init(void);
+	static void Init(VideoHW* aVH);
 
 	static int GetSprite(void);
 	static void PutSprite(int SpriteNr);

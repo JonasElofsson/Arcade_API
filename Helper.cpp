@@ -16,7 +16,7 @@ unsigned int Helper::FirstShape;
 unsigned int Helper::LastShape;
 unsigned int Helper::ShapeCounter;
 
-void Helper::Init(void)
+void Helper::Init(VideoHW* aVideoHW)
 {
 
 	FirstShape = 0;
@@ -30,6 +30,8 @@ void Helper::Init(void)
 	for(int i = 0; i < Nr_Of_Sprites; i++)
 	{
 		SpriteIsFree[i] = 1;
+		aVideoHW->setSprite(i, 0, 0, 0, 0, 0);
+		aVideoHW->setSpriteWindow(i, 0, 0, 319, 239);
 	}
 
 	for(int i = 0; i < Nr_Of_Shapes; i++)
